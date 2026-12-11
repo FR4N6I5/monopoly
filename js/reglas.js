@@ -37,43 +37,45 @@ export const costeDeshipotecar = (i) => PRECIO[i];
 export const grupoDe = (i) => { const g = C[i].g; return g === "tren" || g === "avion" ? "transporte" : g; };
 export const esComprable = (i) => !!PRECIO[i];
 
-/* ---------- tarjetas: 16 por mazo ---------- */
+/* ---------- tarjetas (textos de Francis) ----------
+   txt: lo que dice la carta · ef: lo que hace el juego (se muestra debajo) */
 export const CARTAS = {
+  // Suerte (chance) → mazo "Sorpresa"
   sorpresa: [
-    { txt: "¡Escapada a la playa! Avanza hasta Benidorm. Si pasas por la Salida, cobra $200.", ir: 21 },
-    { txt: "Avanza hasta la Salida y cobra $200.", ir: 0 },
-    { txt: "Billete a Madeira: avanza hasta Calheta. Si pasas por la Salida, cobra $200.", ir: 34 },
-    { txt: "Un paseo en barca por el Retiro: avanza hasta el Parque El Retiro. Si pasas por la Salida, cobra $200.", ir: 1 },
-    { txt: "Las uvas de Nochevieja te esperan: avanza hasta Plaza Sol. Si pasas por la Salida, cobra $200.", ir: 29 },
-    { txt: "Brisa de mar: avanza hasta el Puerto de Alicante. Si pasas por la Salida, cobra $200.", ir: 9 },
-    { txt: "¡Última llamada! Avanza a la estación o aeropuerto más cercano. Si tiene dueño, le pagas el doble.", transporte: true },
-    { txt: "¡Qué hambre! Avanza al servicio más cercano (Sushi Date o Samoa Café). Si tiene dueño, le pagas 10× los dados.", servicio: true },
-    { txt: "Te equivocaste de andén: retrocede 3 casillas.", atras: 3 },
-    { txt: "Control de seguridad: ve directo al gate. No pasas por la Salida ni cobras $200.", gate: true },
-    { txt: "Pase de embarque prioritario: sal gratis del gate. Guárdala hasta que la necesites.", libre: true },
-    { txt: "Multa por exceso de equipaje en Barajas: paga $15.", x: -15 },
-    { txt: "¡Te tocó la pedrea de la Lotería de Navidad! Cobra $50.", x: 50 },
-    { txt: "Invitas a todos a chocolate con churros: paga $50 a cada jugador.", cada: -50 },
-    { txt: "Te reembolsan un vuelo retrasado: cobra $150.", x: 150 },
-    { txt: "Ganas una apuesta en el Bernabéu: cobra $100.", x: 100 },
+    { txt: "Estás muy caliente, avanza hasta la propiedad Porto Moniz.", ef: "Avanza hasta Porto Moniz. Si pasas por la Salida, cobra $200.", ir: 32 },
+    { txt: "Enhorabuena, eres el que más quiere en la relación: avanza hasta la Salida y cobra $400.", ef: "Avanza hasta la Salida y cobra $400.", salida400: true },
+    { txt: "Vete a esquiar, avanza hasta Sierra Nevada.", ef: "Avanza hasta Sierra Nevada. Si pasas por la Salida, cobra $200.", ir: 14 },
+    { txt: "Ve a la estación más cercana y paga el doble de alquiler si tiene dueño.", ef: "Avanza a la estación o aeropuerto más cercano. Si tiene dueño, le pagas el doble; si no, puedes comprarlo.", transporte: true },
+    { txt: "Ve a la estación más cercana y paga el doble de alquiler si tiene dueño.", ef: "Avanza a la estación o aeropuerto más cercano. Si tiene dueño, le pagas el doble; si no, puedes comprarlo.", transporte: true },
+    { txt: "¡Sushi Time!", ef: "Avanza hasta Sushi Date. Si pasas por la Salida, cobra $200.", ir: 12 },
+    { txt: "Eres el más guapo de la relación, cobra $50.", ef: "Cobra $50.", x: 50 },
+    { txt: "Como eres tan ladrón, ten esto por si lo necesitas…", ef: "Sal gratis del gate. Guárdala hasta que la necesites.", libre: true },
+    { txt: "¿A dónde tan deprisa?", ef: "Retrocede 3 casillas.", atras: 3 },
+    { txt: "Ese culo tiene que ser ilegal.", ef: "Ve directo al gate. No pasas por la Salida ni cobras $200.", gate: true },
+    { txt: "¡Hey, hey, listillo! Jódete…", ef: "Reparaciones: paga $25 por cada casa y $100 por cada hotel.", rep: [25, 100] },
+    { txt: "Me debes un beso… y $15.", ef: "Paga una multa de $15.", x: -15 },
+    { txt: "Ve a visitar a Luis…", ef: "Viaja a Murcia. Si pasas por la Salida, cobra $200.", ir: 37 },
+    { txt: "Comiste açaí sin mí…", ef: "Paga $50 al otro jugador (a cada uno si sois más).", cada: -50 },
+    { txt: "Eres tan sexy que te lo mereces…", ef: "Cobra $150.", x: 150 },
   ],
+  // Caja de comunidad (community chest) → mazo "Cofre de recuerdos"
   cofre: [
-    { txt: "Error del banco a tu favor: cobra $200.", x: 200 },
-    { txt: "Avanza hasta la Salida y cobra $200.", ir: 0 },
-    { txt: "Encuentras $20 en el abrigo de Sierra Nevada.", x: 20 },
-    { txt: "Cena romántica en Lana: paga $50.", x: -50 },
-    { txt: "¡Es tu cumpleaños! Cada jugador te da $10.", cada: 10 },
-    { txt: "Devolución de Hacienda: cobra $20.", x: 20 },
-    { txt: "Una herencia inesperada: cobra $100.", x: 100 },
-    { txt: "Seguro de viaje: paga $50.", x: -50 },
-    { txt: "Te quedaste dormido en la puerta de embarque: ve directo al gate. No cobras $200.", gate: true },
-    { txt: "Pase de embarque prioritario: sal gratis del gate. Guárdala hasta que la necesites.", libre: true },
-    { txt: "Ganas el torneo del Bowling Vista Hermosa: cobra $25.", x: 25 },
-    { txt: "Flores del Real Jardín Botánico para tu amor: paga $25.", x: -25 },
-    { txt: "Te pillaron besándote en el Retiro: paga $50.", x: -50 },
-    { txt: "Vendes la foto de tu muñeco de nieve de Maribel Resort: cobra $50.", x: 50 },
-    { txt: "Entradas para el Parque de Atracciones: paga $100.", x: -100 },
-    { txt: "Premio a la mejor foto de Porto Moniz: cobra $100.", x: 100 },
+    { txt: "Fuiste a un concurso de la mejor pareja y ganaste.", ef: "Cobra $100.", x: 100 },
+    { txt: "Ganaste una competencia de buenos chistes.", ef: "Cobra $50.", x: 50 },
+    { txt: "Vas por la calle y pisas una caca de perro… ¡pero al lado hay un billete!", ef: "Cobra $10.", x: 10 },
+    { txt: "Sobrepensaste y no lo dijiste.", ef: "Paga $50.", x: -50 },
+    { txt: "Tu pareja no puede vivir sin ti.", ef: "Sal gratis del gate. Guárdala hasta que la necesites.", libre: true },
+    { txt: "Tu pareja tiene que besarte… y pagarte también.", ef: "Cobra $10.", x: 10 },
+    { txt: "Hace tiempo que no le envías nudes.", ef: "Ve directo al gate. No pasas por la Salida ni cobras $200.", gate: true },
+    { txt: "Te quitaron un abrigo, así que tienes que comprarte uno nuevo. Aquí tienes.", ef: "Cobra $20.", x: 20 },
+    { txt: "Fueron a jugar a los bolos sin ti: aquí tienes dinero para tu venganza.", ef: "Cobra $100.", x: 100 },
+    { txt: "Fuiste el que más besos dio en el día.", ef: "Cobra $100.", x: 100 },
+    { txt: "Perdiste la competencia de más besos en el día.", ef: "Paga $100.", x: -100 },
+    { txt: "A veces hace bien regresar a donde todo empezó.", ef: "Avanza hasta la Salida y cobra $200.", ir: 0 },
+    { txt: "Cuando eres el que más quiere, pasan cosas buenas…", ef: "Cobra $200.", x: 200 },
+    { txt: "Le debes un café a tu pareja.", ef: "Paga $50.", x: -50 },
+    { txt: "Reparaciones de año nuevo.", ef: "Paga $40 por cada casa y $115 por cada hotel.", rep: [40, 115] },
+    { txt: "Tu pareja se olvidó de vuestro mesaniversario.", ef: "Cobra $25.", x: 25 },
   ],
 };
 
@@ -225,6 +227,8 @@ function caer(s, suma, mod = {}) {
 }
 
 function robar(s, mazo, suma) {
+  // partidas guardadas con otra versión del mazo: se vuelve a barajar
+  if (s.mazos[mazo].some((x) => !CARTAS[mazo][x])) s.mazos[mazo] = barajar(CARTAS[mazo].length, Math.random).filter((x) => !s.j.some((o) => o.pases.some((c) => c.mazo === mazo && c.idx === x)));
   const m = s.mazos[mazo], idx = m.shift(), carta = CARTAS[mazo][idx], p = actual(s);
   if (!carta.libre) m.push(idx);   // el pase de salir del gate se lo queda el jugador
   evento(s, { tipo: "carta", mazo, idx, j: s.turno });
@@ -246,6 +250,19 @@ function robar(s, mazo, suma) {
     const total = -carta.cada * otros.length;
     if (p.dinero >= total) { otros.forEach((k) => pagar(s, s.turno, k, -carta.cada, "carta")); return; }
     return void pagar(s, s.turno, null, total, "carta:reparto");   // deuda con "todos": al pagarla se reparte
+  }
+  if (carta.rep) {   // reparaciones: por cada casa y cada hotel propios
+    let casas = 0, hoteles = 0;
+    propiedadesDe(s, s.turno).forEach((i) => { const n = nivel(s, i); if (n === HOTEL) hoteles++; else casas += n; });
+    const total = casas * carta.rep[0] + hoteles * carta.rep[1];
+    if (!total) { evento(s, { tipo: "reparaciones", j: s.turno, casas, hoteles, x: 0 }); return; }
+    evento(s, { tipo: "reparaciones", j: s.turno, casas, hoteles, x: total });
+    return void pagar(s, s.turno, null, total, "reparaciones");
+  }
+  if (carta.salida400) {   // a la Salida y cobra $400 en total (no 600)
+    const antes = p.dinero; irA(s, 0, suma);
+    const falta = 400 - (p.dinero - antes); if (falta > 0) { p.dinero += falta; evento(s, { tipo: "pago", de: null, a: s.turno, x: falta, motivo: "carta" }); }
+    return;
   }
   if (carta.ir != null) return irA(s, carta.ir, suma);
   if (carta.atras) return mover(s, -carta.atras, suma);

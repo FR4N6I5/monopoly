@@ -411,11 +411,13 @@ function textoEvento(e, s) {
       if (e.motivo === "carta") return e.de != null && e.a != null ? `${n(e.de)} paga ${x(e.x)} a ${n(e.a)}.` : e.a != null ? `${n(e.a)} cobra ${x(e.x)}.` : `${n(e.de)} paga ${x(e.x)} al banco.`;
       if (e.motivo.startsWith("alquiler:")) return `${n(e.de)} paga ${x(e.x)} a ${n(e.a)}: ${porQue(+e.motivo.slice(9), e.det)}.`;
       if (e.motivo === "gate") return `${n(e.de)} paga ${x(e.x)} para salir del gate.`;
+      if (e.motivo === "reparaciones") return `${n(e.de)} paga ${x(e.x)} de reparaciones.`;
       return `${n(e.de)} paga ${x(e.x)}: ${e.motivo}.`;
     case "deuda": return `${n(e.de)} debe ${x(e.x)} y no tiene efectivo: tiene que vender casas, hipotecar o declararse en bancarrota.`;
     case "compra": return `${n(e.j)} compra ${C[e.c].n} por ${x(e.x)}.`;
     case "noCompra": return `${n(e.j)} decide no comprar ${C[e.c].n}.`;
-    case "carta": return `${n(e.j)} roba ${e.mazo === "sorpresa" ? "Sorpresa" : "Cofre"}: «${R.CARTAS[e.mazo][e.idx].txt}»`;
+    case "carta": { const c = R.CARTAS[e.mazo][e.idx]; return `${n(e.j)} roba ${e.mazo === "sorpresa" ? "Sorpresa" : "Cofre"}: «${c.txt}» → ${c.ef}`; }
+    case "reparaciones": return e.x ? `Reparaciones: ${n(e.j)} paga ${x(e.x)} (${e.casas} casa${e.casas === 1 ? "" : "s"}, ${e.hoteles} hotel${e.hoteles === 1 ? "" : "es"}).` : `Reparaciones: ${n(e.j)} no tiene casas ni hoteles, no paga nada.`;
     case "gate": return e.motivo === "aeropuerto" ? `¡Al aeropuerto! ${n(e.j)} se va directo al gate.` : e.motivo === "dobles" ? `¡Tres dobles seguidos! ${n(e.j)} se va al gate.` : `${n(e.j)} se va al gate.`;
     case "saleGate": return { dobles: `¡Dobles! ${n(e.j)} sale del gate.`, paga: `${n(e.j)} paga $50 y sale del gate.`, pase: `${n(e.j)} usa su pase prioritario y sale del gate.`, tercer: `Tercer turno en el gate: ${n(e.j)} tiene que pagar $50 y sale.` }[e.como];
     case "sigueGate": return `Sin dobles: ${n(e.j)} sigue en el gate (${e.intentos}/3).`;
@@ -450,6 +452,7 @@ async function verEvento(e, s) {
     case "hipoteca": aviso(t, col(e.j)); moverDinero(null, e.j, e.x); await espera(600); break;
     case "deshipoteca": aviso(t, col(e.j)); moverDinero(e.j, null, e.x); await espera(600); break;
     case "hipotecada": aviso(t, col(e.j)); await espera(800); break;
+    case "reparaciones": if (!e.x) { aviso(t, col(e.j)); await espera(600); } break;
     case "obras": {
       aviso(t, col(e.j)); const nuevas = {};
       e.cambios.forEach(([i, a, b]) => { if (b) casasVis[i] = b; else delete casasVis[i]; if (b > a) nuevas[i] = a; });
@@ -662,7 +665,7 @@ function verCarta(e, s) {
   return new Promise((ok) => {
     const sor = e.mazo === "sorpresa", c = R.CARTAS[e.mazo][e.idx], fondo = sor ? "#ffe4a8" : "#f6d1dc";
     const html = `<div class="naipe3d"><div class="naipeIn" style="--fondo:${fondo}">
-      <div class="cara1"><div class="ico">${sor ? "❓" : "💌"}</div><h3>${sor ? "Sorpresa" : "Cofre de recuerdos"}</h3><p>${esc(c.txt)}</p>
+      <div class="cara1"><div class="ico">${sor ? "❓" : "💌"}</div><h3>${sor ? "Sorpresa" : "Cofre de recuerdos"}</h3><p>${esc(c.txt)}</p><div class="efecto">${esc(c.ef)}</div>
         <div class="quien">Para ${esc(s.j[e.j].nombre)}</div><button class="btn sec" id="mVale">¡Vale!</button></div>
       <div class="cara2"><div class="ico">${sor ? "❓" : "💌"}</div>${sor ? "SORPRESA" : "COFRE"}</div></div></div>`;
     cerrarCarta = ok; abrirModal("carta", html, true);
