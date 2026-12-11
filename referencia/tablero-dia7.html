@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#0f1a14">
+<title>Día 7 · Para Amanda ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DÍA 7 — Nuestro 2026: la vuelta al tablero 🎩🎲
+   Tablero de viajes con los lugares de Francis y Amanda. Anfitriona: Alma.
+   ============================================================ */
+:root{--serif:"Cormorant Garamond",Georgia,serif;--redonda:"Nunito",system-ui,sans-serif;--sans:"Inter",system-ui,sans-serif;--oro:#e0bb6c;--u:60px;--tilt:0deg}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#0f1a14;color:#2b2118;font-family:var(--sans)}
+
+/* ---------- mundo de fondo ---------- */
+#fondo{position:fixed;inset:-3%;background:#1c2a20 center/cover no-repeat;transition:opacity 2.5s,filter 2.5s,transform 6s ease;filter:saturate(1.05) brightness(.9)}
+#fondoPt{position:fixed;inset:-3%;background:center/cover no-repeat;opacity:0;transition:opacity 2.5s}
+body.portugal #fondoPt{opacity:1}
+#vineta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 70% at 50% 55%,#0000 40%,#000a)}
+body.lejos #fondo{transform:scale(1.04)}
+
+/* ---------- el tablero en 3D ---------- */
+#vista{position:fixed;inset:0;perspective:1500px;perspective-origin:50% 30%;overflow:hidden}
+#plano{filter:brightness(1);position:absolute;left:50%;top:50%;width:calc(var(--u) * 12.2);height:calc(var(--u) * 12.2);margin:calc(var(--u) * -6.1) 0 0 calc(var(--u) * -6.1);
+  transform-style:preserve-3d;transform:rotateX(var(--tilt)) scale(var(--z,1)) translate(var(--tx,0px),var(--ty,0px));
+  transition:transform 1.6s cubic-bezier(.45,.05,.25,1),opacity 1.4s,filter 2.2s ease;will-change:transform}
+#apagon{position:fixed;inset:0;z-index:10;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,#000a,#000e);opacity:0;transition:opacity 2.2s ease}
+body.apagado #apagon{opacity:1}
+#plano.rapido{transition:transform .5s cubic-bezier(.4,0,.3,1)}
+#plano.oculto{opacity:0;transform:rotateX(70deg) scale(.4)}
+#tablero{position:absolute;inset:0;display:grid;grid-template-columns:1.6fr repeat(9,1fr) 1.6fr;grid-template-rows:1.6fr repeat(9,1fr) 1.6fr;border-radius:calc(var(--u) * .12);overflow:hidden;
+  background:#cfe6d0;border:calc(var(--u) * .06) solid #1d1d1d;box-shadow:0 0 0 calc(var(--u)*.12) #f3ead6,0 calc(var(--u)*.5) calc(var(--u)*1.2) #000c;transform-style:preserve-3d}
+.sp{position:relative;border:1px solid #1d1d1d;background:#d4ebd5;overflow:hidden;cursor:pointer;transition:box-shadow .5s,background .5s}
+.sp .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sp.arr .in{flex-direction:column-reverse}
+.sp.izq .in,.sp.der .in{flex-direction:row}
+.sp.izq .in{flex-direction:row-reverse}
+.sp .txt{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sp.abj .txt,.sp.arr .txt{width:100%}
+.sp.esq .in{justify-content:center;flex-direction:column!important}
+.barra{width:100%;height:calc(var(--u) * .36);flex:none;border-bottom:1px solid #1d1d1d}
+.sp.arr .barra{border-bottom:none;border-top:1px solid #1d1d1d}
+.sp.izq .barra,.sp.der .barra{width:calc(var(--u) * .3);height:100%;border:none}
+.sp.izq .barra{border-left:1px solid #1d1d1d}.sp.der .barra{border-right:1px solid #1d1d1d}
+.sp.izq .mini,.sp.der .mini{width:60%}
+.nom{font:800 calc(var(--u) * .118)/1.12 var(--sans);text-transform:uppercase;letter-spacing:.01em;color:#1d1d1d;padding:calc(var(--u)*.05) calc(var(--u)*.04) 0}
+.mini{width:88%;flex:1;min-height:0;background:center/contain no-repeat;margin:calc(var(--u)*.03) 0}
+.emo{font-size:calc(var(--u) * .5);line-height:1;margin:auto 0}
+.precio{font:700 calc(var(--u) * .11) var(--sans);color:#1d1d1d;padding-bottom:calc(var(--u)*.06)}
+.esq .nom{font-size:calc(var(--u) * .2)}
+.esq .emo{font-size:calc(var(--u) * .7);margin:calc(var(--u)*.08) 0}
+.sp.activa{box-shadow:inset 0 0 0 calc(var(--u)*.05) #ffcf4a,0 0 calc(var(--u)*.6) #ffd96a;background:#fff8dc;z-index:2}
+.sp.visto::after{content:"❤";position:absolute;right:3%;top:3%;font-size:calc(var(--u)*.16);color:#e2557a}
+#centro{grid-column:2/13;grid-row:2/9;position:relative;background:radial-gradient(80% 80% at 50% 50%,#d9eedb,#c3dfc6);display:grid;place-items:center;overflow:hidden}
+#centro .banda{transform:rotate(-8deg);text-align:center;padding:calc(var(--u)*.25) calc(var(--u)*1.1);background:linear-gradient(180deg,#d22a2a,#a81616);border:calc(var(--u)*.06) solid #fff;box-shadow:0 0 0 calc(var(--u)*.05) #1d1d1d,0 calc(var(--u)*.15) calc(var(--u)*.3) #0005}
+#centro .banda b{display:block;font:900 calc(var(--u) * .95)/1 var(--redonda);color:#fff;letter-spacing:.06em;text-shadow:0 calc(var(--u)*.05) 0 #0004}
+#centro .banda i{display:block;font:italic 600 calc(var(--u) * .42)/1.1 var(--serif);color:#ffe9b0;margin-top:calc(var(--u)*.08)}
+#centro .mazo{position:absolute;width:calc(var(--u)*2.3);height:calc(var(--u)*1.4);border:calc(var(--u)*.04) dashed #1d1d1d;border-radius:calc(var(--u)*.12);display:grid;place-items:center;font:800 calc(var(--u)*.17) var(--sans);color:#1d1d1d;text-align:center}
+#centro .m1{left:8%;top:14%;transform:rotate(-12deg);background:#f6d1dc}
+#centro .m2{right:8%;bottom:14%;transform:rotate(-12deg);background:#ffe4a8}
+#centro .fecha{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font:700 calc(var(--u)*.2) var(--sans);color:#2e5a35;letter-spacing:.3em}
+
+/* ficha sobre el tablero (de pie, mirando a la cámara) */
+#ficha{position:absolute;left:0;top:0;width:calc(var(--u) * 1.05);height:calc(var(--u) * 1.05);transform-style:preserve-3d;pointer-events:none;z-index:5;
+  transition:left .32s cubic-bezier(.4,0,.3,1),top .32s cubic-bezier(.4,0,.3,1)}
+#ficha:not(.lista){visibility:hidden}
+#ficha .pie{position:absolute;inset:0;transform-origin:50% 100%;transform:translate(-50%,-92%) rotateX(calc(var(--tilt) * -1));transform-style:preserve-3d}
+#ficha img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 6px #0008)}
+#ficha .sombra{position:absolute;left:-40%;top:-18%;width:80%;height:36%;border-radius:50%;background:#0006;filter:blur(3px)}
+#ficha.salto .pie{animation:saltito .32s ease-out}
+@keyframes saltito{50%{transform:translate(-50%,-130%) rotateX(calc(var(--tilt) * -1))}}
+#ficha .amor{position:absolute;left:50%;top:-34%;width:58%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px #0006)}
+.jinete svg{width:100%;height:auto;overflow:visible;display:block}.jinete .cara{display:none}.jinete .c-feliz{display:inline}
+
+/* ---------- la miniatura que aparece al llegar a un lugar ---------- */
+#postal{position:fixed;left:50%;top:7%;width:min(46vh,40vw);transform:translateX(-50%) translateY(30px) scale(.6);opacity:0;z-index:12;pointer-events:none;
+  transition:transform .7s cubic-bezier(.3,1.5,.5,1),opacity .5s;text-align:center}
+#postal.ver{opacity:1;transform:translateX(-50%)}
+#postal img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 18px 22px #000a);animation:flota 3.4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-10px) rotate(1deg)}}
+#postal .placa{display:inline-flex;align-items:center;gap:8px;margin-top:-4%;padding:7px 16px 7px 8px;border-radius:999px;background:#fffdf6;box-shadow:0 8px 20px #0007;font:800 15px var(--redonda);color:#2b2118}
+#postal .placa span{width:18px;height:18px;border-radius:5px;border:1.5px solid #1d1d1d}
+
+/* ---------- elegir ficha ---------- */
+#elige{position:fixed;inset:0;z-index:14;display:none;align-items:center;justify-content:center;gap:4vw;padding:0 4vw 18vh;background:radial-gradient(60% 60% at 50% 50%,#0000,#0007)}
+#elige.ver{display:flex}
+.op{width:min(24vw,30vh);aspect-ratio:1;border:none;border-radius:28px;cursor:pointer;background:radial-gradient(70% 70% at 50% 40%,#fffbea,#f1dfb5);box-shadow:0 10px 0 #b89154,0 24px 40px #000a;
+  display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.6,.5,1);position:relative}
+.op:hover{transform:translateY(-8px) rotate(-1.5deg)}
+.op img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 10px 10px #0006)}
+.op b{position:absolute;bottom:-34px;left:0;right:0;font:800 16px var(--redonda);color:#fff;text-shadow:0 2px 8px #000}
+#elige.elegida .op:not(.si){opacity:0;transform:scale(.7);transition:all .5s}
+
+/* ---------- despegue (pantalla completa) ---------- */
+#vuelo{position:fixed;inset:0;z-index:15;display:none;pointer-events:none;overflow:hidden}
+#vuelo.ver{display:block}
+#vuelo .veh{position:absolute;left:50%;top:58%;width:min(34vw,42vh);aspect-ratio:1;transform:translate(-50%,-50%)}
+#vuelo .veh img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 18px #0009)}
+#vuelo .cora{position:absolute;width:min(10vw,14vh);left:-30%;top:60%;filter:drop-shadow(0 3px 5px #0007);transition:left .9s cubic-bezier(.4,0,.3,1),top .9s cubic-bezier(.3,1.6,.5,1)}
+#vuelo .cora small{display:block;font:800 11px var(--redonda);color:#fff;text-align:center;text-shadow:0 1px 4px #000}
+#vuelo .luz{position:absolute;width:30%;height:22%;border-radius:50%;background:radial-gradient(#fff9d0,#ffe86a88 40%,#0000 70%);opacity:0;transition:opacity .6s;mix-blend-mode:screen}
+#vuelo.faros .luz{opacity:1}
+#vuelo .estela{position:absolute;font-size:22px;animation:estela 1.4s ease-out forwards}
+@keyframes estela{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(30px) scale(.3)}}
+.corre{animation:corre .22s ease-in-out infinite alternate}
+@keyframes corre{to{transform:translateY(-5%) rotate(3deg)}}
+.motor{animation:motor .07s linear infinite}
+@keyframes motor{50%{transform:translate(1px,-1px)}}
+.crece{transition:transform 1.4s cubic-bezier(.3,1.4,.5,1)}
+.flotando{animation:flotando 1.6s ease-in-out infinite}
+@keyframes flotando{50%{transform:translateY(-6%) rotate(-3deg)}}
+
+/* ---------- Alma (anfitriona) ---------- */
+#anfi{position:fixed;left:2.5vw;bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(15vw,22vh);z-index:16;transition:transform .8s cubic-bezier(.3,1.3,.5,1),opacity .6s;pointer-events:none}
+#anfi.fuera{transform:translateX(-140%);opacity:0}
+#almaPie{position:fixed;right:2.5vw;bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(15vw,22vh);z-index:16;transition:transform .8s cubic-bezier(.3,1.3,.5,1),opacity .6s;pointer-events:none;filter:drop-shadow(0 8px 10px #0006)}
+#vuelo .cora,#ficha .amor{display:none!important}
+#almaPie.fuera{transform:translateX(140%);opacity:0}
+body.conAlma #globo{right:calc(min(15vw,22vh) + 4vw)}
+#anfi #capi{width:100%!important;height:auto!important;aspect-ratio:100/112}
+/* capibara */
+#capi{position:relative;width:240px;height:270px;flex:none;transform-origin:50% 100%}
+#capi svg{width:100%;height:100%;overflow:visible}
+#capi .resp{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.015,.985)}}
+#capi.salta{animation:salta .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes salta{35%{transform:translateY(-34px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.07,.93)}}
+#capi.tiembla{animation:tiembla .5s}
+@keyframes tiembla{20%,60%{transform:translateX(-7px) rotate(-3deg)}40%,80%{transform:translateX(7px) rotate(3deg)}}
+#capi.gira{animation:gira .8s cubic-bezier(.4,0,.3,1)}
+@keyframes gira{50%{transform:scaleX(-1) translateY(-14px)}100%{transform:scaleX(1)}}
+#capi.baila{animation:baila .5s ease-in-out 4 alternate}
+@keyframes baila{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(-6px)}}
+/* caras */
+.cara{display:none}
+#capi[data-cara="normal"] .c-normal,#capi[data-cara="feliz"] .c-feliz,#capi[data-cara="sorpresa"] .c-sorpresa,
+#capi[data-cara="sonrojada"] .c-sonrojada,#capi[data-cara="triste"] .c-triste,#capi[data-cara="picara"] .c-picara{display:inline}
+#capi[data-cara="sonrojada"] .mejillas ellipse{fill:#ef7f9c;opacity:1}
+.ojos-n{transform-box:fill-box;transform-origin:center;animation:parpadea 4.5s infinite}
+@keyframes parpadea{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+#sobreCapi{transform-box:fill-box;transform-origin:50% 50%}
+#capi.entrega #sobreCapi{animation:entrega .7s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes entrega{to{transform:translate(-8px,-40px) scale(1.4) rotate(-8deg)}}
+
+#capi.cerca{transform:scale(1.16)}#capi{transition:transform .8s cubic-bezier(.3,1.2,.4,1)}
+#sobreCapi{opacity:0}
+#capi.consobre #sobreCapi{opacity:1;animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+#capi.patitas .patas{animation:patas .4s ease-in-out 6 alternate}
+.patas{transform-box:fill-box;transform-origin:50% 90%}
+@keyframes patas{to{transform:translateY(-8px) rotate(-10deg)}}
+.lagrima{position:fixed;z-index:30;pointer-events:none;width:7px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8fc8ec;animation:cae .9s ease-in forwards}
+@keyframes cae{to{transform:translateY(60px);opacity:0}}
+
+#capi{transition:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#sombrero{transform-box:view-box;transform-origin:62px 6px}
+#capi.saluda #sombrero{animation:quitaSombrero 1.2s ease-in-out}
+@keyframes quitaSombrero{40%,60%{transform:translate(4px,-10px) rotate(14deg)}}
+
+/* ---------- globo, botones, tarjeta ---------- */
+#globo{position:fixed;left:calc(min(15vw,22vh) + 4vw);right:3vw;bottom:calc(env(safe-area-inset-bottom) + 22px);max-width:640px;z-index:20;
+  background:#fffdf8;color:#4b2f2a;border-radius:20px;padding:16px 18px 14px;font:700 17px/1.4 var(--redonda);box-shadow:0 14px 34px #000a;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#globo.ver{opacity:1;transform:none}
+#globo .nombre.alma{background:#e992ad!important}
+#globo .nombre{position:absolute;left:14px;top:-11px;background:#1f2f5c;color:#fff;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px}
+#texto{min-height:24px;white-space:pre-line}
+#sigue{position:absolute;right:14px;bottom:6px;font-size:12px;color:#e992ad;opacity:0}
+#sigue.ver{opacity:1;animation:bota 1s ease-in-out infinite}
+@keyframes bota{50%{transform:translateY(3px)}}
+#botones{position:fixed;left:calc(min(15vw,22vh) + 4vw);bottom:0;z-index:21;display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:none;cursor:pointer;padding:13px 24px;border-radius:999px;font:800 16px var(--redonda);color:#3a0a12;background:linear-gradient(180deg,#ffe7a8,#d9a94f);box-shadow:0 7px 0 #9b7030,0 14px 26px #0009;display:none}
+.btn.ver{display:inline-block;animation:llama 1.8s ease-in-out infinite}
+.btn.sec{background:linear-gradient(180deg,#fff,#e9e1d3);box-shadow:0 7px 0 #a99c86,0 14px 26px #0009;animation:none!important}
+.btn:active{transform:translateY(4px);box-shadow:0 3px 0 #9b7030}
+@keyframes llama{50%{box-shadow:0 7px 0 #9b7030,0 0 0 6px #ffe7a855,0 14px 34px #ffcf7a77}}
+
+#tarjeta{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:#0a0f0ccc;backdrop-filter:blur(6px)}
+#tarjeta.ver{display:grid;animation:aparece .4s ease}
+@keyframes aparece{from{opacity:0}}
+#tarjeta .carta{position:relative;width:min(90vw,1040px);max-height:92vh;display:grid;grid-template-columns:1.25fr 1fr;background:#fffaf0;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px #000c;animation:sube .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes sube{from{transform:translateY(40px) scale(.94)}}
+#tarjeta .foto{position:relative;min-height:min(66vh,620px);background:#e8efe6 center/cover no-repeat}
+#tarjeta .foto.mini{background-size:contain;background-color:transparent;background-image:none}
+#tarjeta .foto .fondoMini{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,#fffdf3,#e7dcc2)}
+#tarjeta .foto img.m{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 16px 18px #0006)}
+#tarjeta .txt{padding:34px 30px 28px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#tarjeta .grupo{display:inline-flex;align-items:center;gap:8px;font:800 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#7a6a58}
+#tarjeta .grupo span{width:26px;height:10px;border-radius:3px;border:1px solid #1d1d1d}
+#tarjeta h3{font:600 38px/1.05 var(--serif);color:#2b1a14}
+#tarjeta p{font:500 17px/1.6 var(--sans);color:#4a3a30;white-space:pre-line}
+#tarjeta .firma{margin-top:auto;font:italic 600 20px var(--serif);color:#b0476a}
+#tarjeta .cerrar{position:absolute;right:12px;top:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:none;background:#fffaf0;box-shadow:0 3px 10px #0004;font:700 18px var(--sans);cursor:pointer}
+@media (max-aspect-ratio:1/1){#tarjeta .carta{grid-template-columns:1fr}#tarjeta .foto{min-height:38vh}}
+
+/* ---------- final ---------- */
+#cielo{position:fixed;inset:0;z-index:11;background:center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity 2s}
+#cielo.ver{opacity:1}
+#cielo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#0006)}
+#continuara{position:fixed;left:0;right:0;top:38%;z-index:35;text-align:center;font:italic 600 clamp(40px,7vw,96px)/1 var(--serif);color:#fff6e4;text-shadow:0 0 30px #ffcf7a,0 4px 18px #000;opacity:0;transition:opacity 2.4s;pointer-events:none}
+#continuara.ver{opacity:1}
+#continuara small{display:block;font:600 clamp(14px,1.6vw,20px) var(--sans);letter-spacing:.3em;margin-top:18px;color:#ffe9c4}
+.corazon{position:fixed;z-index:45;pointer-events:none;font-size:22px;animation:subeC 2.4s ease-out forwards}
+@keyframes subeC{0%{opacity:0;transform:scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-220px) scale(1.2)}}
+.confeti{position:fixed;z-index:44;top:-20px;width:8px;height:12px;pointer-events:none;animation:caeC linear forwards}
+@keyframes caeC{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+
+header{position:fixed;left:0;right:0;top:0;z-index:50;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+header > *{pointer-events:auto}
+.volver{display:inline-flex;align-items:center;gap:7px;color:#f6dfa4;background:#0c160fcc;border:1px solid #e0bb6c55;border-radius:999px;padding:7px 13px 7px 9px;font:600 12.5px var(--sans);text-decoration:none}
+.volver .mp{width:15px;height:21px;border-radius:8px 8px 2px 2px;background:linear-gradient(90deg,#5e3420,#8a5532);box-shadow:inset 0 0 0 1.2px #3c1f10,0 0 0 1.5px #e0bb6c;flex:none}
+#otraVez{font:600 12px var(--sans);color:#f6dfa4;background:#0c160fcc;border:1px solid #e0bb6c55;border-radius:999px;padding:7px 12px;display:none;cursor:pointer}
+#cargando{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0f1a14;color:#f6dfa4;font:700 16px var(--redonda);transition:opacity .8s}
+#cargando.fuera{opacity:0;pointer-events:none}
+#cargando .dado{font-size:46px;animation:rueda 1s linear infinite;display:block;text-align:center}
+@keyframes rueda{to{transform:rotate(360deg)}}
+#bloqueo{position:fixed;inset:0;z-index:100;display:none;place-items:center;text-align:center;padding:30px;background:#0f1a14;color:#f6ebe0}
+#bloqueo h2{font-family:var(--serif);font-weight:500;font-size:32px;margin:10px 0}
+#bloqueo a{display:inline-block;margin-top:18px;color:#e992ad;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- inicio: tablero a oscuras y Don Capi en el centro ---------- */
+body.intro #anfi{left:50%;bottom:auto;top:6vh;transform:translateX(-50%);width:min(13vw,21vh)}
+body.intro #anfi.fuera{transform:translateX(-50%) scale(.6);opacity:0}
+body.intro #globo{left:50%!important;right:auto!important;bottom:auto;top:calc(6vh + min(13vw,21vh) * 1.12 + 16px);width:min(640px,84vw);transform:translateX(-50%) translateY(14px)}
+body.intro #globo.ver{transform:translateX(-50%)}
+body.intro #elige{align-items:flex-start;padding:calc(6vh + min(13vw,21vh) * 1.12 + 150px) 4vw 0;background:none}
+body.intro .op{width:min(15vw,23vh)}
+#ficha.cae .pie{animation:caeFicha .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes caeFicha{0%{transform:translate(-50%,-400%) scale(1.6);opacity:0}100%{transform:translate(-50%,-92%)}}
+
+/* ---------- relieve: casillas en bloque y miniaturas que sobresalen ---------- */
+#tablero{overflow:visible!important;box-shadow:0 0 0 calc(var(--u)*.12) #f3ead6,0 calc(var(--u)*.18) 0 calc(var(--u)*.12) #b89f74,0 calc(var(--u)*.5) calc(var(--u)*1.2) #000c!important}
+.sp{overflow:visible!important;background:linear-gradient(160deg,#e3f3e3,#cde5ce)!important;box-shadow:inset 0 2px 0 #ffffffb0,inset 0 -3px 0 #00000022,inset 2px 0 0 #ffffff60,inset -2px 0 0 #00000014;
+  transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .35s,background .5s;z-index:1}
+.sp .in{overflow:visible}
+.sp .mini{transform:translateY(-12%) scale(1.22);filter:drop-shadow(0 calc(var(--u)*.1) calc(var(--u)*.06) #0008);transition:transform .45s cubic-bezier(.3,1.6,.5,1),filter .45s;position:relative;z-index:2}
+.sp .emo{filter:drop-shadow(0 calc(var(--u)*.06) calc(var(--u)*.04) #0006);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.barra{box-shadow:inset 0 2px 0 #ffffff55,inset 0 -2px 0 #0003}
+.sp:hover{transform:translateY(calc(var(--u) * -.08));box-shadow:inset 0 2px 0 #ffffffb0,inset 0 -3px 0 #00000022,0 calc(var(--u)*.14) calc(var(--u)*.2) #0005;z-index:4}
+.sp:hover .mini{transform:translateY(-30%) scale(1.5);filter:drop-shadow(0 calc(var(--u)*.22) calc(var(--u)*.12) #0007)}
+.sp:hover .emo{transform:translateY(-12%) scale(1.25)}
+.sp.activa .mini{transform:translateY(-34%) scale(1.6)}
+.sp.visto{background:linear-gradient(160deg,#fff6df,#f3e4c0)!important}
+#centro{box-shadow:inset 0 0 calc(var(--u)*.4) #0002}
+#pista{position:fixed;z-index:25;pointer-events:none;padding:7px 13px;border-radius:999px;background:#fffdf6;color:#2b2118;font:800 14px var(--redonda);box-shadow:0 8px 20px #0007;opacity:0;transform:translate(-50%,-120%) scale(.8);transition:opacity .25s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+#pista.ver{opacity:1;transform:translate(-50%,-140%) scale(1)}
+
+/* ---------- casilla: el lugar arriba, el nombre abajo y su color debajo ---------- */
+.sp{border-radius:calc(var(--u) * .16)!important;border:1.5px solid #2a2a2a!important;margin:1px}
+.sp .in,.sp.arr .in,.sp.izq .in,.sp.der .in{flex-direction:column!important;justify-content:flex-end}
+.sp .mini,.sp.izq .mini,.sp.der .mini{flex:1;width:92%!important;height:auto!important;min-height:0;margin:calc(var(--u)*.04) auto 0!important}
+.sp:not(.esq) .emo{flex:1;display:grid;place-items:center;margin:0}
+.sp .nom{flex:none;padding:calc(var(--u)*.03) calc(var(--u)*.05) 0!important;text-align:center!important;line-height:1.05}
+.sp .color{flex:none;width:72%;height:calc(var(--u)*.07);border-radius:99px;margin:calc(var(--u)*.04) auto calc(var(--u)*.06);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #0003}
+#ficha{width:calc(var(--u) * .9)!important;height:calc(var(--u) * .9)!important}
+/* ---------- miniaturas dentro de su casilla (sin desbordar) ---------- */
+.sp .mini{transform:scale(1.04)!important;filter:drop-shadow(0 calc(var(--u)*.06) calc(var(--u)*.04) #0007)!important}
+.sp:hover .mini{transform:translateY(-4%) scale(1.12)!important}
+.sp.activa .mini{transform:scale(1.1)!important}
+.sp .precio{flex:none;font:800 calc(var(--u)*.12) var(--sans)!important;color:#3b3b3b;padding:calc(var(--u)*.02) 0 0!important}
+#postal{display:none!important}
+/* el gate: la "cárcel" + "de visita" */
+.sp.esq .gate{position:absolute;right:0;top:0;width:72%;height:72%;background:linear-gradient(160deg,#f7a24a,#e9822a);border-left:2px solid #2a2a2a;border-bottom:2px solid #2a2a2a;border-bottom-left-radius:calc(var(--u)*.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 #fff6,inset 0 -3px 0 #0002}
+.sp.esq .gate .emo{font-size:calc(var(--u)*.5)!important;margin:0!important}
+.sp.esq .gate .nom{font-size:calc(var(--u)*.2)!important;color:#2a1a0a}
+.sp.esq .gate .reglas{font:700 calc(var(--u)*.1) var(--sans);color:#3a2410;margin-top:calc(var(--u)*.04)}
+.sp.esq .visita{position:absolute;left:0;bottom:0;width:100%;height:28%;display:flex;align-items:center;justify-content:center;padding-left:28%;font:900 calc(var(--u)*.18) var(--sans);letter-spacing:.14em;color:#1d1d1d}
+#botones{flex-wrap:nowrap}
+
+#tarjeta .foto{overflow:hidden;background:#1d1a17!important}
+#tarjeta .foto .fondoFoto{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(22px) brightness(.75)}
+#tarjeta .foto img.ft{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+
+.sp.arr:not(.esq) .color{order:-1;margin:calc(var(--u)*.07) auto calc(var(--u)*.03)}
+#almaPie{display:none!important}
+
+/* ---------- tablero cuadrado como el clásico ---------- */
+#centro{grid-column:2 / 11!important;grid-row:2 / 11!important}
+.sp.esq{border-radius:calc(var(--u)*.1)!important}
+.sp.esq .in{padding:calc(var(--u)*.08)}
+.sp.esq .nom{font-size:calc(var(--u) * .2)!important;line-height:1.05}
+.sp.esq .emo{font-size:calc(var(--u) * .62)!important;margin:calc(var(--u)*.06) 0!important}
+.sp.esq .precio{font-size:calc(var(--u) * .1)!important}
+.sp.izq .nom,.sp.der .nom{font-size:calc(var(--u)*.12)!important}
+.sp .nom{font-size:calc(var(--u)*.105)!important}
+.sp .precio{font-size:calc(var(--u)*.1)!important}
+.sp.esq .gate .nom{font-size:calc(var(--u)*.15)!important}
+.sp.esq .gate .emo{font-size:calc(var(--u)*.36)!important}
+.sp.esq .gate .reglas{font-size:calc(var(--u)*.075)}
+.sp.esq .visita{font-size:calc(var(--u)*.13)}
+#centro .banda b{font-size:calc(var(--u) * .78)}
+/* en pantallas anchas: Don Capi y el diálogo en el margen izquierdo, el tablero entero y libre */
+body.lateral:not(.intro) #anfi{left:calc((var(--margen) - min(14vw,20vh)) / 2);width:min(14vw,20vh)}
+body.lateral:not(.intro) #globo{left:1.2vw!important;right:auto!important;width:calc(var(--margen) - 2.4vw);max-width:none;bottom:calc(min(14vw,20vh) * 1.15 + 24px);font-size:15px}
+body.lateral:not(.intro) #botones{flex-direction:column;align-items:stretch;width:calc(var(--margen) - 2.4vw)}
+</style>
+</head>
+<body class="lejos">
+<div id="fondo"></div><div id="fondoPt"></div><div id="vineta"></div>
+<div id="vista"><div id="plano" class="oculto"><div id="tablero"></div><div id="ficha"><div class="pie"><div class="sombra"></div><img alt=""><div class="amor"></div></div></div></div></div>
+<div id="apagon"></div>
+<div id="pista"></div>
+<div id="postal"><img alt=""><div class="placa" style="display:none"><span></span><b></b></div></div>
+
+<div id="elige">
+  <button class="op" data-f="perro"><img alt="Perrito"><b>El perrito</b></button>
+  <button class="op" data-f="coche"><img alt="Coche"><b>El coche</b></button>
+  <button class="op" data-f="sombrero"><img alt="Sombrero"><b>El sombrero</b></button>
+</div>
+<div id="vuelo"><div class="veh"><img alt=""><div class="luz" style="left:2%;top:46%"></div><div class="luz" style="left:20%;top:50%"></div></div><div class="cora"></div></div>
+
+<div id="anfi" class="fuera"><div class="pj">    <div class="pj" id="almaPj"><div id="capi" data-cara="normal">
+    <svg viewBox="-10 -6 100 112">
+      <g class="resp">
+        <ellipse cx="40" cy="103" rx="30" ry="4" fill="#5a3e36" opacity=".12"/>
+        <ellipse cx="30" cy="98" rx="9" ry="4.5" fill="#8a6248"/><ellipse cx="50" cy="98" rx="9" ry="4.5" fill="#8a6248"/>
+        <ellipse cx="40" cy="70" rx="27" ry="30" fill="#a47a55"/>
+        <ellipse cx="40" cy="76" rx="17" ry="21" fill="#c8a983"/>
+        <!-- uniforme -->
+        <path d="M14 66 Q16 44 40 43 Q64 44 66 66 Q68 92 40 99 Q12 92 14 66Z" fill="#1f2f5c"/>
+        <path d="M33 44 L40 70 L47 44 Q40 46 33 44Z" fill="#f7f1e3"/>
+        <path d="M36 47 L40 50 L44 47 L44 52 L40 50 L36 52Z" fill="#b3263a"/>
+        <path d="M33 44 L38 62 L30 50Z" fill="#2c3f75"/><path d="M47 44 L42 62 L50 50Z" fill="#2c3f75"/>
+        <circle cx="34" cy="74" r="1.8" fill="#e0bb6c"/><circle cx="34" cy="83" r="1.8" fill="#e0bb6c"/><circle cx="46" cy="74" r="1.8" fill="#e0bb6c"/><circle cx="46" cy="83" r="1.8" fill="#e0bb6c"/>
+        <path d="M46 60 Q54 64 52 72" stroke="#e0bb6c" stroke-width="1" fill="none"/><circle cx="52" cy="73" r="2.6" fill="#e0bb6c"/><circle cx="52" cy="73" r="1.6" fill="#fff4d0"/>
+        <g class="patas"><ellipse cx="16" cy="74" rx="6" ry="12" fill="#8d6846" transform="rotate(18 16 74)"/></g>
+        <g class="patas"><ellipse cx="62" cy="76" rx="6" ry="10" fill="#8d6846" transform="rotate(-40 62 76)"/></g>
+        <ellipse cx="22" cy="15" rx="4" ry="3.3" fill="#7e5b40"/><ellipse cx="58" cy="15" rx="4" ry="3.3" fill="#7e5b40"/>
+        <ellipse cx="22" cy="15.5" rx="2" ry="1.6" fill="#7d5a42"/><ellipse cx="58" cy="15.5" rx="2" ry="1.6" fill="#7d5a42"/>
+        <rect x="18" y="13" width="44" height="42" rx="17" fill="#a47a55"/>
+        <rect x="25" y="30" width="30" height="25" rx="12" fill="#94704f"/><rect x="27" y="31" width="26" height="8" rx="4" fill="#a07b58" opacity=".7"/>
+        <ellipse cx="34.5" cy="40" rx="2.6" ry="1.6" fill="#4a3326"/><ellipse cx="45.5" cy="40" rx="2.6" ry="1.6" fill="#4a3326"/>
+        <g class="mejillas"><ellipse cx="22.5" cy="33" rx="3.4" ry="2.2" fill="#f2a3b3" opacity=".8"/><ellipse cx="57.5" cy="33" rx="3.4" ry="2.2" fill="#f2a3b3" opacity=".8"/></g>
+        <!-- ojos y boca según la cara -->
+        <g class="cara c-normal c-sonrojada">
+          <g class="ojos-n"><circle cx="26" cy="25" r="2.9" fill="#1d1410"/><circle cx="54" cy="25" r="2.9" fill="#1d1410"/>
+          <circle cx="27" cy="24" r="1" fill="#fff"/><circle cx="55" cy="24" r="1" fill="#fff"/></g>
+        </g>
+        <g class="cara c-normal"><path d="M36 48.5 Q40 52 44 48.5" stroke="#4a3326" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+        <g class="cara c-sonrojada"><path d="M37 49 Q38.5 51 40 49 Q41.5 51 43 49" stroke="#4a3326" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>
+        <g class="cara c-feliz">
+          <path d="M22.5 26 Q26 21.5 29.5 26" stroke="#1d1410" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M50.5 26 Q54 21.5 57.5 26" stroke="#1d1410" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M35.5 47.5 Q40 54 44.5 47.5 Z" fill="#7a3b3b"/><path d="M37.5 50 Q40 52.5 42.5 50" fill="#e98a9c"/>
+        </g>
+        <g class="cara c-sorpresa">
+          <circle cx="26" cy="25" r="3.6" fill="#1d1410"/><circle cx="54" cy="25" r="3.6" fill="#1d1410"/>
+          <circle cx="27.2" cy="23.8" r="1.3" fill="#fff"/><circle cx="55.2" cy="23.8" r="1.3" fill="#fff"/>
+          <ellipse cx="40" cy="50" rx="2.6" ry="3.2" fill="#7a3b3b"/>
+        </g>
+        <g class="cara c-triste">
+          <circle cx="26" cy="26" r="2.9" fill="#1d1410"/><circle cx="54" cy="26" r="2.9" fill="#1d1410"/>
+          <circle cx="27" cy="25" r="1" fill="#fff"/><circle cx="55" cy="25" r="1" fill="#fff"/>
+          <path d="M21.5 20 L29 22" stroke="#7d5a42" stroke-width="1.5" stroke-linecap="round"/><path d="M58.5 20 L51 22" stroke="#7d5a42" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M36.5 51 Q40 48 43.5 51" stroke="#4a3326" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M29 29 Q30 33 28.5 34.5 Q27 33 29 29Z" fill="#8fc8ec"/>
+        </g>
+        <g class="cara c-picara">
+          <path d="M22.5 25 L29.5 25" stroke="#1d1410" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="54" cy="25" r="2.9" fill="#1d1410"/><circle cx="55" cy="24" r="1" fill="#fff"/>
+          <path d="M36 49 Q41 52 45 47.5" stroke="#4a3326" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </g>
+            <g id="gorra">
+          <path d="M19 15 Q20 1 40 0 Q60 1 61 15Z" fill="#1f2f5c"/>
+          <rect x="19" y="11" width="42" height="5" rx="1.5" fill="#e0bb6c"/>
+          <path d="M22 16 Q40 24 58 16 Q40 19 22 16Z" fill="#111a33"/>
+          <circle cx="40" cy="7" r="3.2" fill="#e0bb6c"/><path d="M40 4.6 L40.8 6.4 L42.6 6.6 L41.3 7.8 L41.6 9.6 L40 8.7 L38.4 9.6 L38.7 7.8 L37.4 6.6 L39.2 6.4Z" fill="#fff4d0"/>
+        </g>
+        <!-- billete -->
+        <g transform="rotate(-18 66 78)"><rect x="58" y="72" width="16" height="10" rx="1.5" fill="#fff6dc" stroke="#e0bb6c" stroke-width=".8"/><path d="M61 76 H71 M61 79 H68" stroke="#b3263a" stroke-width="1"/></g>
+      </g>
+    </svg>
+  </div></div></div></div>
+<div id="almaPie" class="jinete fuera"></div>
+<div id="almaMini" style="display:none"><svg viewBox="-10 -6 100 112">
+      <g class="resp">
+        <ellipse cx="40" cy="103" rx="30" ry="4" fill="#5a3e36" opacity=".12"/>
+        <ellipse cx="30" cy="98" rx="9" ry="4.5" fill="#8a6248"/><ellipse cx="50" cy="98" rx="9" ry="4.5" fill="#8a6248"/>
+        <ellipse cx="40" cy="70" rx="27" ry="30" fill="#c9a47e"/>
+        <ellipse cx="40" cy="76" rx="17" ry="21" fill="#dcc2a3"/>
+        <g class="patas"><ellipse cx="16" cy="74" rx="6" ry="12" fill="#b8916c" transform="rotate(18 16 74)"/></g>
+        <g class="patas"><ellipse cx="62" cy="76" rx="6" ry="10" fill="#b8916c" transform="rotate(-40 62 76)"/></g>
+        <ellipse cx="22" cy="15" rx="4" ry="3.3" fill="#a37d5d"/><ellipse cx="58" cy="15" rx="4" ry="3.3" fill="#a37d5d"/>
+        <ellipse cx="22" cy="15.5" rx="2" ry="1.6" fill="#7d5a42"/><ellipse cx="58" cy="15.5" rx="2" ry="1.6" fill="#7d5a42"/>
+        <rect x="18" y="13" width="44" height="42" rx="17" fill="#c9a47e"/>
+        <rect x="25" y="30" width="30" height="25" rx="12" fill="#b28b67"/><rect x="27" y="31" width="26" height="8" rx="4" fill="#bd9773" opacity=".7"/>
+        <ellipse cx="34.5" cy="40" rx="2.6" ry="1.6" fill="#4a3326"/><ellipse cx="45.5" cy="40" rx="2.6" ry="1.6" fill="#4a3326"/>
+        <g class="mejillas"><ellipse cx="22.5" cy="33" rx="3.4" ry="2.2" fill="#f2a3b3" opacity=".8"/><ellipse cx="57.5" cy="33" rx="3.4" ry="2.2" fill="#f2a3b3" opacity=".8"/></g>
+        <!-- ojos y boca según la cara -->
+        <g class="cara c-normal c-sonrojada">
+          <g class="ojos-n"><circle cx="26" cy="25" r="2.9" fill="#1d1410"/><circle cx="54" cy="25" r="2.9" fill="#1d1410"/>
+          <circle cx="27" cy="24" r="1" fill="#fff"/><circle cx="55" cy="24" r="1" fill="#fff"/></g>
+        </g>
+        <g class="cara c-normal"><path d="M36 48.5 Q40 52 44 48.5" stroke="#4a3326" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+        <g class="cara c-sonrojada"><path d="M37 49 Q38.5 51 40 49 Q41.5 51 43 49" stroke="#4a3326" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>
+        <g class="cara c-feliz">
+          <path d="M22.5 26 Q26 21.5 29.5 26" stroke="#1d1410" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M50.5 26 Q54 21.5 57.5 26" stroke="#1d1410" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M35.5 47.5 Q40 54 44.5 47.5 Z" fill="#7a3b3b"/><path d="M37.5 50 Q40 52.5 42.5 50" fill="#e98a9c"/>
+        </g>
+        <g class="cara c-sorpresa">
+          <circle cx="26" cy="25" r="3.6" fill="#1d1410"/><circle cx="54" cy="25" r="3.6" fill="#1d1410"/>
+          <circle cx="27.2" cy="23.8" r="1.3" fill="#fff"/><circle cx="55.2" cy="23.8" r="1.3" fill="#fff"/>
+          <ellipse cx="40" cy="50" rx="2.6" ry="3.2" fill="#7a3b3b"/>
+        </g>
+        <g class="cara c-triste">
+          <circle cx="26" cy="26" r="2.9" fill="#1d1410"/><circle cx="54" cy="26" r="2.9" fill="#1d1410"/>
+          <circle cx="27" cy="25" r="1" fill="#fff"/><circle cx="55" cy="25" r="1" fill="#fff"/>
+          <path d="M21.5 20 L29 22" stroke="#7d5a42" stroke-width="1.5" stroke-linecap="round"/><path d="M58.5 20 L51 22" stroke="#7d5a42" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M36.5 51 Q40 48 43.5 51" stroke="#4a3326" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M29 29 Q30 33 28.5 34.5 Q27 33 29 29Z" fill="#8fc8ec"/>
+        </g>
+        <g class="cara c-picara">
+          <path d="M22.5 25 L29.5 25" stroke="#1d1410" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="54" cy="25" r="2.9" fill="#1d1410"/><circle cx="55" cy="24" r="1" fill="#fff"/>
+          <path d="M36 49 Q41 52 45 47.5" stroke="#4a3326" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- lacito -->
+        <path d="M40 15 Q25 1 22 11 Q23 22 40 17Z" fill="#f5b3c8"/><path d="M40 15 Q55 1 58 11 Q57 22 40 17Z" fill="#f5b3c8"/>
+        <path d="M38 15 Q28 8 26 12 Q28 17 38 16Z" fill="#ee9db6" opacity=".7"/><path d="M42 15 Q52 8 54 12 Q52 17 42 16Z" fill="#ee9db6" opacity=".7"/>
+        <ellipse cx="40" cy="15.5" rx="4.2" ry="3.8" fill="#ec98b2"/>
+            </g>
+    </svg></div>
+<div id="globo"><span class="nombre" id="quien">Don Capi</span><div id="texto"></div><span id="sigue">toca ▾</span></div>
+<div id="botones"><button class="btn" id="btnExplorar">Explorar este sitio 📸</button><button class="btn sec" id="btnSeguir">Seguir el viaje ▶</button><button class="btn" id="btnTirar">¡A rodar! 🎲</button></div>
+
+<div id="tarjeta"><div class="carta"><button class="cerrar" aria-label="Cerrar">✕</button><div class="foto"></div>
+  <div class="txt"><div class="grupo"><span></span><em></em></div><h3></h3><p></p><div class="firma">— Francis ❤️</div></div></div></div>
+
+<div id="cielo"></div>
+<div id="continuara">Continuará… ❤️</div>
+<header><a class="volver" href="index.html"><span class="mp"></span>Volver al castillo</a><button id="otraVez">↺ ver tablero otra vez</button></header>
+<div id="cargando"><div><span class="dado">🎲</span><br>Preparando el tablero…</div></div>
+<div id="bloqueo"><div><div style="font-size:40px">🎲</div><h2>Aún no, amor</h2><p>El tablero abre el 7 de diciembre.<br>Un poquito más de paciencia, princesa ❤️</p><a href="index.html">← Volver al castillo</a></div></div>
+
+<script>
+(() => {
+const ABRE = Date.UTC(2026, 11, 7, 6, 0, 0);   // 7 dic, 12:00 AM hora del Centro (7:00 AM Madrid)
+const CLAVE = "amanda-dia7-v2";
+const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_3N2cKkdE3k5lLRsG9NmV3KLWtl8/";
+const IMG = {
+  mesa: CDN + "hf_20261207_042239_519753b6-d13a-4b15-93ee-ba3ad1dfd4a5.png",       // mundo en miniatura
+  madeira: CDN + "hf_20261207_042509_d3bb6714-ed96-4909-8e85-3f0e88fe8ff4.png",    // panorámica de Madeira
+  hojaA: CDN + "hf_20261207_042339_7cb41224-9454-42e2-ad80-a8be6f4a4c6b.png",
+  hojaB: CDN + "hf_20261207_042430_7e5c5423-ae89-4724-b6b3-c2e46a03981b.png",
+  hojaC: CDN + "hf_20261207_042604_e3ae2da6-e4f1-4dee-84d4-6cc0dfd4d58f.png",
+  fichas: CDN + "hf_20261207_042454_b2ced577-7e5d-4fb4-82f2-3d48033dca9d.png",
+  hojaE: CDN + "hf_20261207_071645_e1896bbf-f9d4-49ab-badd-092157506b4a.png",   // Maribel Resort, Sushi Date
+  hojaD: "https://d8j0ntlcm91z4.cloudfront.net/user_3N2cKkdE3k5lLRsG9NmV3KLWtl8/hf_20261207_042825_61e6f0fe-6bdb-4457-a926-6c4ff6007eff.png",
+};
+const $ = (s) => document.querySelector(s);
+const q = new URLSearchParams(location.search), previa = q.get("vista") === "todo";
+if (!previa && Date.now() < ABRE) { $("#bloqueo").style.display = "grid"; $("#cargando").classList.add("fuera"); return; }
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+document.querySelectorAll("#ficha .amor, #vuelo .cora, #almaPie").forEach((d) => { d.classList.add("jinete"); d.innerHTML = $("#almaMini").innerHTML; });
+const B = document.body, capi = $("#capi"), globo = $("#globo"), texto = $("#texto"), sigue = $("#sigue");
+let estado = {}; try { estado = JSON.parse(localStorage.getItem(CLAVE) || "{}"); } catch (e) {}
+estado.vistos = estado.vistos || [];
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} };
+
+/* ---------- los colores de cada grupo ---------- */
+const COL = { marron: "#8a4b2a", celeste: "#a9d8f2", rosa: "#d6338a", naranja: "#f29421", rojo: "#e3262b", amarillo: "#ffe23d", verde: "#1fa64a", azul: "#1b4aa3" };
+const GRUPO = { marron: "Marrón", celeste: "Azul claro", rosa: "Rosa · road trip", naranja: "Naranja", rojo: "Rojo", amarillo: "Amarillo", verde: "Verde · Portugal 🇵🇹", azul: "Azul oscuro", tren: "Estación", avion: "Aeropuerto", servicio: "Servicio" };
+
+/* ---------- las 40 casillas ----------
+   s: [hoja, número de miniatura]   c: lo que dice Alma   m: el mensaje de la tarjeta   foto: foto real (opcional) */
+const C = [];
+C[0] = { t: "salida", n: "Salida", emo: "➡️" };
+C[1] = { g: "marron", n: "Parque El Retiro", s: ["A", 0], c: "Nuestra primera parada es el Parque del Retiro. 🌳 Muchas personas dicen que el 9 de diciembre del año pasado, dos chicos se pasaron horas y horas hablando en un banco… También dicen que uno de ellos no es la mejor persona que puedes invitar a un juego de ajedrez, jajaja. ♟️😂", m: "Aquí no tenemos ninguna foto, pero es el sitio en donde ocurrió la mejor primera cita de la historia…" };
+C[2] = { t: "cofre", n: "Cofre de recuerdos", emo: "💌" };
+C[3] = { g: "marron", n: "Santiago Bernabéu", s: ["A", 1], c: "¡El Bernabéu! Aquí se canta, se grita… y se sufre un poquito. ⚽", m: "Un estadio gigante, miles de personas…\n\ny yo pendiente solo de ti." };
+C[4] = { t: "impuesto", n: "Impuesto de besos", emo: "💋", c: "¡Casilla de impuestos! En el juego le pagas al banco… aquí el impuesto se paga en besos. 💋 Francis pasa a cobrar luego." };
+C[5] = { g: "tren", n: "Estación Barajas", s: ["A", 2], c: "Primera estación: Barajas. 🚆 ¿Sabías que en el tablero original hay cuatro estaciones de tren? Aquí también hay cuatro… pero con sorpresas.", m: "2 días y ya te estabas acostumbrando a dormir encima de mí…\n\nDebí haber visto las señales de lo que me esperaba. 😴❤️" };
+C[6] = { g: "celeste", n: "Castillo de Santa Bárbara", s: ["A", 3], c: "Un castillo en lo alto de Alicante, con todo el Mediterráneo a sus pies. 🏰", m: "Desde arriba se veía todo el mar.\n\nY aun así, lo más bonito de la vista eras tú." };
+C[7] = { t: "suerte", n: "Sorpresa", emo: "❓", c: "¡Casilla sorpresa! ¿Sabías que el Monopoly nació de otro juego, «The Landlord's Game», que inventó Lizzie Magie en 1904? 🤓" };
+C[8] = { g: "celeste", n: "Bowling Center Vista Hermosa", s: ["A", 4], c: "¡Bolos! No voy a decir quién ganó… pero alguien hizo un strike directo al corazón. 🎳", m: "Risas, bolos y un poquito de competencia (sana… o no tanto).\n\nMe encanta jugar contigo, a lo que sea." };
+C[9] = { g: "celeste", n: "Puerto de Alicante", s: ["A", 5], c: "El Puerto de Alicante: barquitos, brisa de mar y atardeceres. ⛵", m: "Nuestra primera vez en el puerto de noche.\n\n¿Qué es más bonito, tu sonrisa o la luna?\n\nCreo que es una ofensa para tu sonrisa solo la pregunta…" };
+C[10] = { t: "carcel", n: "En el gate", emo: "✈️", c: "Esta esquina es el gate del aeropuerto: la «cárcel» de este tablero. Si caes en «¡Al aeropuerto!», te toca esperar aquí: sales sacando dobles, pagando $50 o al tercer turno. Pero tranquila, tú solo estás de visita. 😌 Dato: si sacas dobles tres veces seguidas, ¡directo al gate!" };
+C[11] = { g: "rosa", n: "Maribel Resort", s: ["E", 0], c: "¡Empieza el road trip! 🚗💨 Primera parada: Maribel Resort.", m: "Nuestro primer muñeco de nieve, JAJAJA.\n\n¿A que nos quedó hermoso, eh? ⛄" };
+C[12] = { g: "servicio", n: "Sushi Date", emo: "🍣", s: ["E", 1], c: "En lugar de la compañía de electricidad… ¡Sushi Date! Mucha más energía, dónde va a parar. 🍣", m: "Palillos, sushi y tú enfrente.\n\nEsa es la energía que de verdad necesito." };
+C[13] = { g: "rosa", n: "Granada", s: ["A", 7], c: "Granada y su Alhambra… dicen que quien la visita se enamora. Bueno, ustedes ya venían enamorados. 🏯", m: "Hay lugares que parecen sacados de un cuento.\n\nGranada fue uno de ellos, y tú eras la princesa." };
+C[14] = { g: "rosa", n: "Sierra Nevada", s: ["A", 8], c: "¡Sierra Nevada! Nieve, frío y narices rojas. ❄️", m: "Gracias a Dios solo tengo foto de esta caída y no de la otra, lol… 😂⛷️" };
+C[15] = { g: "tren", n: "Estación de Alicante", s: ["B", 0], c: "Segunda estación: Alicante. 🚉 En el juego, cuantas más estaciones tienes, más cobras… ¡así que a coleccionarlas!", m: "Otra estación, otro viaje,\notra aventura juntos." };
+C[16] = { g: "naranja", n: "Cine", s: ["B", 3], c: "¡Una de cine! 🍿 ¿Quién escogió la peli? Mejor no preguntemos…", m: "Palomitas, una peli y tu mano en la mía.\n\nNo hace falta nada más." };
+C[17] = { t: "cofre", n: "Cofre de recuerdos", emo: "💌" };
+C[18] = { g: "naranja", n: "Picalagartos", s: ["B", 2], c: "Picalagartos: Madrid a tus pies y una vista de película. 🌇", m: "Las mejores vistas de Madrid…\n\ny yo mirándote a ti." };
+C[19] = { g: "naranja", n: "Real Jardín Botánico", s: ["B", 1], c: "El Real Jardín Botánico de Madrid… flores, flores y más flores. ¡Tu sitio! 🌷", m: "Entre tantas flores,\nla más bonita siempre fuiste tú." };
+C[20] = { t: "parking", n: "Parking gratis", emo: "🅿️", c: "Parking gratis. Curiosidad: según las reglas oficiales aquí no pasa nada… lo de juntar dinero en el centro ¡es una regla inventada en casa! 🤫" };
+C[21] = { g: "rojo", n: "Benidorm", s: ["B", 4], c: "¡Benidorm! Sol, playa y rascacielos. ☀️", m: "Un hermoso día, de principio…" };
+C[22] = { t: "suerte", n: "Sorpresa", emo: "❓", c: "¡Otra sorpresa! Las calles del Monopoly original salieron de Atlantic City, en Estados Unidos. Las de este tablero salieron de vuestro 2026. 😉" };
+C[23] = { g: "rojo", n: "Altea", s: ["B", 5], estrella: true, c: "¡La parada principal del rojo: Altea! El pueblo blanco con la cúpula azul más bonita del Mediterráneo. 💙", m: "…hasta fin." };
+C[24] = { g: "rojo", n: "Mirador de Altea", s: ["B", 6], c: "El Mirador de Altea… perfecto para una foto. O para veinte. 📸", m: "Desde aquí el mar parecía infinito.\n\nComo lo que siento por ti." };
+C[25] = { g: "avion", n: "Aeropuerto de Madrid", s: ["B", 7], c: "¡Atención, pasajeros! La tercera estación no es un tren… ¡es un avión! ✈️", m: "Cada vuelo nos ha llevado a un recuerdo nuevo.\n\nY todavía quedan muchos por despegar." };
+C[26] = { g: "amarillo", n: "Lana", s: ["C", 0], c: "Lana… aquí se comió muy, muy bien. 🥩🍷", m: "Una buena cena se disfruta el doble\ncuando es contigo." };
+C[27] = { g: "amarillo", n: "Parque de Atracciones de Madrid", s: ["B", 8], c: "¡El Parque de Atracciones! Gritos, montañas rusas y mucha adrenalina. 🎢", m: "Horas antes de un pequeño accidente que nos mantiene humildes :)" };
+C[28] = { g: "servicio", n: "Samoa Café", emo: "🥂", s: ["C", 6], c: "Y en lugar de la compañía de agua… ¡Samoa Café! ¡Chin, chin! 🥂", m: "Brindo por nosotros,\npor este año y por todos los que vienen." };
+C[29] = { g: "amarillo", n: "Plaza Sol", s: ["C", 1], c: "¡La Puerta del Sol! El kilómetro cero de España… y de muchos planes. 🐻", m: "Desde el centro de Madrid\nhasta el centro de mi corazón." };
+C[30] = { t: "vuela", n: "¡Al aeropuerto!", emo: "✈️", c: "En el juego, esta esquina te manda directo al gate a esperar tu vuelo… ¡pero hoy te manda a Portugal! ✈️🇵🇹" };
+C[31] = { g: "verde", n: "Funchal", s: ["C", 3], foto: "assets/jardin-madeira.jpg", c: "¡Bienvenida a Portugal! 🇵🇹 Funchal: casitas de colores trepando las montañas y el Atlántico enfrente.", m: "Funchal nos recibió con colores, flores y mar.\n\nFue el comienzo de algo inolvidable." };
+C[32] = { g: "verde", n: "Porto Moniz", s: ["C", 4], c: "Porto Moniz: piscinas naturales hechas de lava volcánica. ¡Qué locura de lugar! 🌊", m: "Gracias a Dios que estabas ahí para mantener el agua caliente, jaja. 🌊" };
+C[33] = { t: "cofre", n: "Cofre de recuerdos", emo: "💌" };
+C[34] = { g: "verde", n: "Calheta", s: ["C", 5], foto: "assets/jardin-madeira-2.jpg", c: "Y la joya del tablero… ¡MADEIRA! 🌺 El océano, las montañas, los jardines… ¡qué maravilla!", m: "Madeira fue un sueño.\n\nGracias por vivirlo conmigo, mi amor." };
+C[35] = { g: "avion", n: "Aeropuerto de Madeira", s: ["C", 7], c: "Cuarta estación: el aeropuerto de Madeira, con su pista sobre el océano. ¡Aterrizaje de película! 🛬", m: "Despegar contigo hacia cualquier lugar\nes la mejor aventura." };
+C[36] = { t: "suerte", n: "Sorpresa", emo: "❓", c: "Última sorpresa: Parker Brothers empezó a vender el Monopoly en 1935. Casi cien años después… la gente sigue peleándose por las estaciones. 😂" };
+C[37] = { g: "azul", n: "Murcia", s: ["C", 8], c: "¡Azul oscuro: las casillas más caras del tablero! En el Monopoly español son el Paseo del Prado y la Castellana… pero aquí valen muchísimo más. Nuestra última parada: Murcia. 🧡", m: "¿Podemos coincidir en que estas son las tres mejores personas que tiene Murcia, cierto?\n\nQue no se te olvide recordarles hoy lo mucho que los queremos ❤️" };
+C[38] = { t: "impuesto", n: "Impuesto de lujo", emo: "💎" };
+C[39] = { g: "azul", n: "Alicante", s: ["D", 0], c: "…y Alicante. ¡Cerramos el tablero a lo grande! 💎", m: "Alicante se volvió un lugar especial\nporque lo recorrimos juntos." };
+const ESQ = [0, 10, 20, 30], N = 40;
+const PRECIO = { 1: 60, 3: 60, 5: 200, 6: 100, 8: 100, 9: 120, 11: 140, 12: 150, 13: 140, 14: 160, 15: 200, 16: 180, 18: 180, 19: 200, 21: 220, 23: 220, 24: 240, 25: 200, 26: 260, 27: 260, 28: 150, 29: 280, 31: 300, 32: 300, 34: 320, 35: 200, 37: 350, 39: 400 };
+const PAGA = { 4: 200, 38: 100 };
+C.forEach((c, i) => { if (PRECIO[i]) c.p = PRECIO[i]; if (PAGA[i]) c.paga = PAGA[i]; });
+// paradas de Don Capi durante el recorrido (elegidas por Francis)
+const PARADAS = [1, 5, 9, 11, 14, 19, 21, 23, 27, 32, 34, 37];   // Retiro, Barajas, Puerto, Maribel Resort, Sierra Nevada, Botánico, Benidorm, Altea, Parque de Atracciones, Porto Moniz, Calheta, Murcia
+// fotos reales de Francis, una por parada (assets/d7/p1…p12.jpg)
+PARADAS.forEach((i, k) => { C[i].foto = `assets/d7/p${k + 1}.jpg`; });
+
+/* ---------- sonido ---------- */
+let ac; const ctx = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
+function tono(f, d = .08, v = .03, tipo = "sine", t0 = 0, f2) {
+  try { const a = ctx(), o = a.createOscillator(), g = a.createGain(); o.type = tipo; const t = a.currentTime + t0; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05); } catch (e) {}
+}
+const tic = () => tono(1300 + Math.random() * 200, .05, .02, "triangle");
+const ding = () => [784, 988, 1319].forEach((f, i) => tono(f, .5, .025, "sine", i * .09));
+const magia = () => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tono(f, .6, .018, "sine", i * .07));
+
+/* ---------- Alma y el globo ---------- */
+function cara(c) { capi.dataset.cara = c; }
+function animar(a) { capi.classList.remove(a); void capi.offsetWidth; capi.classList.add(a); setTimeout(() => capi.classList.remove(a), 1600); }
+let tok = 0;
+async function decir(t, { c = "feliz", esperar = true, quien = "Don Capi" } = {}) {
+  const yo = ++tok; $("#quien").textContent = quien; $("#quien").classList.toggle("alma", quien === "Alma"); if (quien !== "Alma") cara(c); globo.classList.add("ver"); sigue.classList.remove("ver"); texto.textContent = "";
+  for (let i = 0; i < t.length; i++) { if (yo !== tok) return; texto.textContent += t[i]; if (i % 3 === 0) tono(600 + Math.random() * 120, .03, .012); await espera(16); }
+  if (esperar) { sigue.classList.add("ver"); await new Promise((r) => { const f = (e) => { if (e.target.closest && e.target.closest("button,a,.sp")) return; document.removeEventListener("pointerdown", f); r(); }; setTimeout(() => document.addEventListener("pointerdown", f), 60); }); sigue.classList.remove("ver"); }
+}
+const callar = () => globo.classList.remove("ver");
+function botones(ids) {
+  return new Promise((r) => {
+    const bb = $("#botones"); bb.style.left = "";
+    if (globo.classList.contains("ver") && B.classList.contains("lateral") && !B.classList.contains("intro")) { const r = globo.getBoundingClientRect(); bb.style.left = r.left + "px"; bb.style.bottom = (innerHeight - r.top + 12) + "px"; }
+    else if (globo.classList.contains("ver")) { const r = globo.getBoundingClientRect(); if (r.right + 320 < innerWidth) { bb.style.left = (r.right + 14) + "px"; bb.style.bottom = (innerHeight - r.bottom + 10) + "px"; } else bb.style.bottom = (innerHeight - globo.offsetTop + 14) + "px"; } else bb.style.bottom = "28px";
+    ids.forEach((id) => { const b = $(id); b.classList.add("ver"); b.onclick = (e) => { e.stopPropagation(); tono(880, .1, .03); if (id !== "#btnExplorar") ids.forEach((x) => $(x).classList.remove("ver")); r(id); }; });
+  });
+}
+function corazones(n = 14) { for (let i = 0; i < n; i++) { const h = document.createElement("div"); h.className = "corazon"; h.textContent = ["💗", "✨", "💕", "🎲", "❤️"][i % 5];
+  h.style.left = innerWidth * (.2 + Math.random() * .6) + "px"; h.style.top = innerHeight * (.4 + Math.random() * .3) + "px"; h.style.setProperty("--dx", (Math.random() - .5) * 160 + "px"); h.style.animationDelay = Math.random() * .8 + "s"; document.body.appendChild(h); setTimeout(() => h.remove(), 3500); } }
+function confeti(n = 70) { const cs = ["#e3262b", "#1fa64a", "#ffe23d", "#1b4aa3", "#f29421", "#d6338a", "#a9d8f2"]; for (let i = 0; i < n; i++) { const c = document.createElement("div"); c.className = "confeti"; c.style.left = Math.random() * 100 + "vw"; c.style.background = cs[i % cs.length];
+  c.style.setProperty("--dx", (Math.random() - .5) * 160 + "px"); c.style.setProperty("--r", Math.random() * 900 + "deg"); c.style.animationDuration = 3 + Math.random() * 3 + "s"; c.style.animationDelay = Math.random() * 1.5 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 8000); } }
+
+/* ---------- recortar las miniaturas (fondo azul → transparente) ---------- */
+async function cargar(url) { const im = new Image(); im.crossOrigin = "anonymous"; im.src = url; await im.decode(); return im; }
+function quitarAzul(x, w, h) {
+  const d = x.getImageData(0, 0, w, h), px = d.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], g = px[i + 1], b = px[i + 2], m = Math.max(r, g), az = b - m;
+    if (b > 100 && az > 60) px[i + 3] = 0;
+    else if (b > 70 && az > 25) { px[i + 3] = Math.max(0, 255 - (az - 25) * 7); px[i + 2] = m + 8; }
+    else if (az > 8) px[i + 2] = m + 6;
+  }
+  x.putImageData(d, 0, 0); return d;
+}
+// corta una hoja en una rejilla (cols × filas) dentro de la zona [y0, y1] y ajusta cada pieza a su contenido
+async function cortar(url, cols, filas, y0 = 0, y1 = 1) {
+  const im = await cargar(url); const W = 1500, H = Math.round(im.naturalHeight * W / im.naturalWidth);
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(im, 0, 0, W, H); const px = quitarAzul(x, W, H).data;
+  const out = [], cw = W / cols, zy0 = H * y0, ch = H * (y1 - y0) / filas;
+  for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) {
+    const X0 = Math.round(k * cw), Y0 = Math.round(zy0 + f * ch), X1 = Math.round(X0 + cw), Y1 = Math.round(Y0 + ch);
+    let a = X1, b = Y1, A = X0, Bb = Y0;
+    for (let y = Y0; y < Y1; y += 2) for (let xx = X0; xx < X1; xx += 2) if (px[(y * W + xx) * 4 + 3] > 90) { if (xx < a) a = xx; if (xx > A) A = xx; if (y < b) b = y; if (y > Bb) Bb = y; }
+    if (A <= a) { out.push(""); continue; }
+    a = Math.max(0, a - 6); b = Math.max(0, b - 6); A = Math.min(W, A + 6); Bb = Math.min(H, Bb + 6);
+    const lado = Math.max(A - a, Bb - b), e = document.createElement("canvas"); e.width = e.height = lado;
+    e.getContext("2d").drawImage(c, a, b, A - a, Bb - b, (lado - (A - a)) / 2, (lado - (Bb - b)) / 2, A - a, Bb - b);
+    out.push(e.toDataURL("image/webp", .9));
+  }
+  return out;
+}
+const HOJAS = {};
+const mini = (c) => (c && c.s && HOJAS[c.s[0]] ? HOJAS[c.s[0]][c.s[1]] || "" : "");
+
+/* ---------- construir el tablero ---------- */
+const tab = $("#tablero");
+// tablero apaisado: 11 casillas abajo y arriba, 7 a cada lado (filas 1–9, columnas 1–13)
+// abajo 11 casillas, arriba 10 (en su propia fila, un poco más anchas), 7 por lado
+// tablero clásico: 11×11 (esquinas de 1.6 y 9 casillas por lado)
+const LADO = 12.2, ES = 1.6;
+function celda(i) {
+  if (i === 0) return [11, 11]; if (i < 10) return [11, 11 - i]; if (i === 10) return [11, 1];
+  if (i < 20) return [21 - i, 1]; if (i === 20) return [1, 1]; if (i < 30) return [1, i - 19]; if (i === 30) return [1, 11]; return [i - 29, 11];
+}
+function lado(i) { return i <= 10 ? "abj" : i < 20 ? "izq" : i <= 30 ? "arr" : "der"; }
+function construir() {
+  tab.innerHTML = "";
+  C.forEach((c, i) => {
+    const [r, k] = celda(i), d = document.createElement("div");
+    d.className = "sp " + lado(i) + (ESQ.includes(i) ? " esq" : ""); d.dataset.i = i;
+    d.style.gridRow = r; d.style.gridColumn = k;
+    let h = "";
+    if (i === 10) h = `<div class="gate"><div class="emo">✈️🔒</div><div class="nom">EN EL GATE</div><div class="reglas">dobles · $50 · 3 turnos</div></div><div class="visita">DE VISITA</div>`;
+    else if (ESQ.includes(i)) h = `<div class="nom">${c.n}</div><div class="emo">${c.emo}</div>${i === 0 ? '<div class="precio">Cobra $200 (y un beso) al pasar</div>' : ""}`;
+    else if (COL[c.g]) h = `<div class="mini" style="background-image:url('${mini(c)}')"></div><div class="nom">${c.n}${c.estrella || c.joya ? " ★" : ""}</div><div class="precio">$${c.p}</div><div class="color" style="background:${COL[c.g]}"></div>`;
+    else if (c.g) h = `${c.g === "servicio" ? `<div class="emo">${c.emo}</div>` : `<div class="mini" style="background-image:url('${mini(c)}')"></div>`}<div class="nom">${c.g === "avion" ? "✈ " : c.g === "tren" ? "🚆 " : ""}${c.n}</div><div class="precio">$${c.p}</div><div class="color" style="background:#cdbf9f"></div>`;
+    else h = `<div class="emo">${c.emo}</div><div class="nom">${c.n}</div>${c.paga ? `<div class="precio">Paga $${c.paga}</div>` : ""}<div class="color" style="background:#cdbf9f"></div>`;
+    d.innerHTML = `<div class="in">${h}</div>`;
+    if (estado.vistos.includes(i)) d.classList.add("visto");
+    d.onclick = (e) => { e.stopPropagation(); if (!libre) return; if (c.m && (estado.vistos.includes(i) || estado.final)) abrirTarjeta(i); else pista(d, c.m ? "¡Aún no hemos llegado aquí! 🎲" : c.n); };
+    d.onmouseenter = () => { if (!B.classList.contains("apagado")) { pista(d, c.n + (estado.vistos.includes(i) ? " · ❤️ visto" : "")); tono(1500 + Math.random() * 300, .04, .008, "triangle"); } };
+    d.onmouseleave = () => $("#pista").classList.remove("ver");
+    tab.appendChild(d);
+  });
+  const ce = document.createElement("div"); ce.id = "centro";
+  ce.innerHTML = `<div class="mazo m1">❓<br>SORPRESA</div><div class="mazo m2">💌<br>COFRE DE<br>RECUERDOS</div><div class="banda"><b>NUESTRO 2026</b><i>Amanda & Francis</i></div><div class="fecha">ESPAÑA · PORTUGAL</div>`;
+  tab.appendChild(ce);
+}
+let libre = false;
+function pista(el, txt) { const p = $("#pista"), r = el.getBoundingClientRect(); p.textContent = txt; p.style.left = r.left + r.width / 2 + "px"; p.style.top = r.top + "px"; p.classList.add("ver"); clearTimeout(pista.t); pista.t = setTimeout(() => p.classList.remove("ver"), 1800); }   // se puede tocar el tablero para ver recuerdos
+
+/* ---------- tamaño y cámara ---------- */
+function medir() { const u = Math.min(innerWidth * .96, innerHeight * .95) / LADO; const R = document.documentElement.style; R.setProperty("--u", u + "px"); R.setProperty("--margen", Math.max(0, (innerWidth - LADO * u) / 2) + "px"); document.body.classList.toggle("lateral", (innerWidth - LADO * u) / 2 > 280); return u; }
+let U = medir(); addEventListener("resize", () => { U = medir(); colocarFicha(pos, false); });
+function centroCasilla(i) { const [r, k] = celda(i);
+  const p = (n) => (n === 1 ? ES / 2 : n === 11 ? LADO - ES / 2 : ES + (n - 2) + .5);
+  const x = p(k) * U, y = p(r) * U;
+  if (i === 10) return [.95 * U, 12.12 * U];                 // en el gate: "de visita"
+  if (ESQ.includes(i)) return [x, y + .45 * U];
+  // la ficha va por fuera de la casilla, del lado del centro del tablero, para no tapar los dibujos
+  if (r === 11) return [x, (LADO - ES + .02) * U];
+  if (r === 1) return [x, (ES + .95) * U];
+  if (k === 1) return [(ES + .5) * U, y + .45 * U];
+  return [(LADO - ES - .5) * U, y + .45 * U]; }
+const plano = $("#plano");
+function camara(z, x, y, dy = 0) { plano.style.setProperty("--z", z); plano.style.setProperty("--tx", (LADO / 2 * U - x) + "px"); plano.style.setProperty("--ty", (LADO / 2 * U - y + dy) + "px"); }
+const camaraGeneral = () => camara(1, LADO / 2 * U, LADO / 2 * U, 0);
+const camaraEn = (i, z = 2.1) => { const [x, y] = centroCasilla(i); camara(z, x, y, 0.9 * U); };
+
+/* ---------- la ficha ---------- */
+const ficha = $("#ficha"); let pos = estado.pos || 0;
+function colocarFicha(i, salto = true) { const [x, y] = centroCasilla(i); ficha.style.left = x + "px"; ficha.style.top = y + "px"; if (salto) { ficha.classList.remove("salto"); void ficha.offsetWidth; ficha.classList.add("salto"); tic(); } }
+let FICHAS = {};
+function ponerFicha() { const src = fichaImg(); if (src) { ficha.querySelector("img").src = src; ficha.classList.add("lista"); } else ficha.classList.remove("lista"); }
+const fichaImg = () => FICHAS[estado.ficha] || "";
+
+/* ---------- la miniatura flotante y la tarjeta ---------- */
+function mostrarPostal(i) { return; const c = C[i]; const p = $("#postal"); const src = mini(c);
+  if (!src) return; p.querySelector("img").src = src; p.querySelector("b").textContent = c.n; p.querySelector("span").style.background = COL[c.g] || "#fff"; p.classList.add("ver"); }
+const ocultarPostal = () => $("#postal").classList.remove("ver");
+function abrirTarjeta(i) {
+  const c = C[i], t = $("#tarjeta"), f = t.querySelector(".foto");
+  f.className = "foto"; f.innerHTML = ""; f.style.backgroundImage = "";
+  if (c.foto) f.innerHTML = `<div class="fondoFoto" style="background-image:url('${c.foto}')"></div><img class="ft" src="${c.foto}" alt="">`;
+  else { f.classList.add("mini"); f.innerHTML = `<div class="fondoMini"></div><img class="m" src="${mini(c)}" alt="">`; }
+  t.querySelector(".grupo span").style.background = COL[c.g] || "#ddd"; t.querySelector(".grupo em").textContent = GRUPO[c.g] || "";
+  t.querySelector("h3").textContent = c.n; t.querySelector("p").textContent = c.m; t.classList.add("ver"); magia();
+  return new Promise((r) => { const cerrar = () => { t.classList.remove("ver"); r(); }; t.querySelector(".cerrar").onclick = cerrar; t.onclick = (e) => { if (e.target === t) cerrar(); }; });
+}
+
+/* ---------- 1. la bienvenida ---------- */
+async function bienvenida() {
+  B.classList.add("intro", "apagado"); B.classList.remove("lejos"); plano.classList.remove("oculto"); camaraGeneral();
+  await espera(900); $("#anfi").classList.remove("fuera"); $("#almaPie").classList.remove("fuera"); await espera(700); animar("salta"); capi.classList.add("saluda"); setTimeout(() => capi.classList.remove("saluda"), 1300);
+  await decir("Bueno, bueno, bueno… ¡Miren a quién tenemos aquí! 🎫");
+  await decir("¡Bienvenida, Amanda! Soy Don Capi, el revisor de este tablero… y te he estado esperando.");
+  await decir("Hoy te voy a enseñar algunas cosas del Monopoly que quizás no sabías…");
+  await decir("Algunas de sus estaciones, algunas reglas… e incluso curiosidades. 🤓");
+  await decir("Pero primero necesitas un acompañante. Todo viajero necesita uno… Tú ya tienes a Francis, así que ayúdanos a escoger una ficha para este viaje:", { esperar: false });
+}
+
+/* ---------- 2. elegir la ficha y despegar ---------- */
+function elegir() {
+  return new Promise((r) => {
+    const el = $("#elige"); el.classList.add("ver");
+    el.querySelectorAll(".op").forEach((b) => { b.querySelector("img").src = FICHAS[b.dataset.f]; b.onclick = () => { tono(880, .1, .03); el.classList.add("elegida"); b.classList.add("si"); r(b.dataset.f); }; });
+  });
+}
+async function despegue(f, final = false) {
+  const v = $("#vuelo"), veh = v.querySelector(".veh"), img = veh.querySelector("img"), cora = v.querySelector(".cora");
+  img.src = FICHAS[f]; img.className = ""; veh.style.cssText = ""; veh.className = "veh"; cora.style.cssText = ""; v.classList.remove("faros"); v.classList.add("ver");
+  if (f === "coche") img.style.transform = "scaleX(-1)";   // el coche mira hacia la derecha
+  veh.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }], { duration: 700, easing: "cubic-bezier(.3,1.4,.5,1)" });
+  await espera(900);
+  // Amanda (el corazoncito) se sube
+  const sube = (x, y) => { cora.style.left = x; cora.style.top = y; };
+  if (f === "perro") { sube("47%", "36%"); await espera(1000); tono(520, .25, .03, "triangle", 0, 760); cora.style.transition = "none"; veh.appendChild(cora); cora.style.left = "40%"; cora.style.top = "2%"; await espera(400);
+    img.classList.add("corre"); await decir("¡Mira cómo corre! 🐶", { esperar: false }); await espera(900);
+    veh.animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-30%,-50%)" }, { transform: "translate(-10%,-75%) rotate(-10deg)" }, { transform: "translate(120%,-260%) rotate(-18deg) scale(.4)" }], { duration: 3200, easing: "cubic-bezier(.5,0,.6,1)", fill: "forwards" });
+    estela(veh, ["✨", "🐾", "💗"]); tono(300, 2.4, .02, "sine", .3, 900); await espera(3300);
+  } else if (f === "coche") { sube("48%", "40%"); await espera(1000); cora.style.transition = "none"; veh.appendChild(cora); cora.style.left = "44%"; cora.style.top = "8%"; await espera(300);
+    img.classList.add("motor"); tono(70, 1.2, .05, "sawtooth", 0, 120); await espera(700); v.classList.add("faros"); ding(); await espera(900);
+    await decir("¡Motor encendido, luces listas… y a volar! 🚗💨", { esperar: false });
+    tono(90, 2.5, .05, "sawtooth", 0, 520);
+    veh.animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-20%,-50%)" }, { transform: "translate(40%,-90%) rotate(-12deg)" }, { transform: "translate(160%,-280%) rotate(-20deg) scale(.4)" }], { duration: 3000, easing: "cubic-bezier(.6,0,.6,1)", fill: "forwards" });
+    estela(veh, ["💨", "✨", "💗"]); await espera(3100);
+  } else { img.classList.add("crece"); magia(); img.style.transform = "scale(1.45)"; await espera(1200); sube("47%", "25%"); await espera(1000);
+    cora.animate([{ transform: "none" }, { transform: "translateY(60px) scale(.6)", opacity: 0 }], { duration: 600, fill: "forwards" }); tono(900, .3, .03, "sine", 0, 300); await espera(700);
+    await decir("¡Este sombrero es mágico! 🎩✨", { esperar: false }); veh.classList.add("flotando"); await espera(1500);
+    veh.animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-90%) rotate(-4deg)" }, { transform: "translate(140%,-300%) rotate(10deg) scale(.4)" }], { duration: 3200, easing: "cubic-bezier(.5,0,.6,1)", fill: "forwards" });
+    estela(veh, ["✨", "⭐", "💗"]); magia(); await espera(3300);
+  }
+  if (!final) { v.classList.remove("ver"); veh.getAnimations().forEach((a) => a.cancel()); }
+}
+function estela(el, emojis) {
+  let n = 0; const t = setInterval(() => { const r = el.getBoundingClientRect(); const s = document.createElement("div"); s.className = "estela"; s.textContent = emojis[n++ % emojis.length];
+    s.style.left = r.left + r.width * (.2 + Math.random() * .3) + "px"; s.style.top = r.top + r.height * (.5 + Math.random() * .3) + "px"; $("#vuelo").appendChild(s); setTimeout(() => s.remove(), 1500); if (n > 40) clearInterval(t); }, 90);
+}
+
+/* ---------- 3–5. el recorrido ---------- */
+async function avanzarHasta(dest) {
+  plano.classList.add("rapido");
+  while (pos !== dest) {
+    pos = (pos + 1) % N; colocarFicha(pos);
+    if (pos === 31) B.classList.add("portugal");
+    await espera(360);
+  }
+  plano.classList.remove("rapido"); estado.pos = pos; guardar();
+}
+async function parada(i) {
+  const c = C[i], el = tab.querySelector(`.sp[data-i="${i}"]`);
+  el.classList.add("activa"); await espera(500);
+  if (c.m) { mostrarPostal(i); ding(); } else tono(660, .3, .03);
+  if (c.joya) { $("#cielo").style.backgroundImage = `url('${IMG.madeira}')`; $("#cielo").classList.add("ver"); corazones(16); magia(); }
+  animar("salta");
+  if (c.m) {
+    await decir(c.c, { esperar: false });
+    let b; while ((b = await botones(["#btnExplorar", "#btnSeguir"])) === "#btnExplorar") { await abrirTarjeta(i); if (!estado.vistos.includes(i)) { estado.vistos.push(i); guardar(); el.classList.add("visto"); } }
+    if (!estado.vistos.includes(i)) { estado.vistos.push(i); guardar(); el.classList.add("visto"); }
+  } else await decir(c.c);
+  if (c.joya) $("#cielo").classList.remove("ver");
+  ocultarPostal(); el.classList.remove("activa"); callar();
+}
+async function recorrido() {
+  libre = true;
+  const pendientes = PARADAS.filter((i) => i > pos);
+  for (const i of pendientes) { await avanzarHasta(i); await parada(i); }
+  await avanzarHasta(0); B.classList.remove("portugal");
+}
+
+/* ---------- 6–7. de vuelta a la Salida y el despegue final ---------- */
+async function finalViaje() {
+  camaraGeneral(); confeti(80); ding(); await espera(1400);
+  await decir("¡Bueno, Amanda! ¡Qué viaje! 🎫");
+  await decir("Espera un momento… todos estos lugares…", { c: "sorpresa" });
+  await decir("España, Portugal… todos estos destinos tan bonitos…", { c: "sorpresa" });
+  await decir("Estos lugares me suenan muchísimo…", { c: "picara" });
+  await decir("Un momento…", { c: "sorpresa" });
+  await decir("¡¿Estos son los lugares que visitaron Francis y tú este año?! 😱", { c: "sorpresa" });
+  animar("baila"); tono(400, .15, .03, "square", 0); tono(500, .15, .03, "square", .18); tono(600, .15, .03, "square", .36);
+  await decir("¡JAJAJAJAJA! ¡Y ESTO FUE SOLO EL 2026! 😂", { c: "feliz" });
+  await decir("Les queda muchísimo por delante…");
+  await decir("Más ciudades, más aventuras, más recuerdos, más lugares por descubrir…");
+  await decir("Así que agárrate fuerte, Amanda…", { c: "picara" });
+  animar("salta"); corazones(20);
+  await decir("¡¡PORQUE TU VIAJE ACABA DE EMPEZAAAAAR!! 🚀💕");
+  callar(); estado.final = true; estado.pos = 0; guardar();
+  // la ficha vuelve, Amanda se sube y despegan hacia el horizonte
+  $("#cielo").style.backgroundImage = `url('${IMG.madeira}')`; $("#cielo").classList.add("ver"); $("#anfi").classList.add("fuera"); await espera(1600);
+  $("#almaPie").classList.remove("fuera"); B.classList.add("conAlma"); await espera(700);
+   $("#almaPie").classList.add("fuera"); B.classList.remove("conAlma"); callar();
+  $("#continuara").classList.add("ver"); corazones(24); magia(); await espera(2500);
+  $("#otraVez").style.display = "block"; libre = true;
+}
+
+/* ---------- arranque ---------- */
+async function iniciar() {
+  try {
+    const [a, b, c, f] = await Promise.all([cortar(IMG.hojaA, 3, 3), cortar(IMG.hojaB, 3, 3), cortar(IMG.hojaC, 3, 3), cortar(IMG.fichas, 3, 1, 0, .37)]);
+    HOJAS.A = a; HOJAS.B = b; HOJAS.C = c; FICHAS = { perro: f[0], coche: f[1], sombrero: f[2] };
+    if (IMG.hojaD.startsWith("http")) HOJAS.D = await cortar(IMG.hojaD, 3, 1);
+    try { HOJAS.E = await cortar(IMG.hojaE, 3, 1); } catch (e) {}
+  } catch (e) { console.warn("miniaturas", e); }
+  if (!HOJAS.D) HOJAS.D = [HOJAS.A ? HOJAS.A[5] : ""];
+  $("#fondo").style.backgroundImage = `url('${IMG.mesa}')`; $("#fondoPt").style.backgroundImage = `url('${IMG.madeira}')`;
+  construir(); colocarFicha(pos, false); ponerFicha();
+  await espera(300); $("#cargando").classList.add("fuera");
+
+  $("#otraVez").onclick = () => { estado = { vistos: [] }; guardar(); location.reload(); };
+  if (estado.final && !q.has("repetir")) {          // al volver: el tablero completo para tocar los recuerdos
+    plano.classList.remove("oculto"); camaraGeneral(); B.classList.remove("lejos"); $("#anfi").classList.remove("fuera"); libre = true; $("#otraVez").style.display = "block";
+    await decir("¡Hola otra vez, Amanda! 🎫 Toca cualquier lugar del tablero para volver a ver su recuerdo… o «ver tablero otra vez» arriba.", { esperar: false });
+    return;
+  }
+  if (q.has("repetir")) { estado = { vistos: [] }; pos = 0; ponerFicha(); colocarFicha(0, false); }
+  if (!estado.ficha) {
+    await bienvenida();
+    const f = await elegir(); estado.ficha = f; guardar(); await espera(500);
+    // se enciende el tablero y la ficha cae en la Salida
+    $("#elige").classList.remove("ver", "elegida"); $("#elige").querySelectorAll(".si").forEach((x) => x.classList.remove("si"));
+    callar(); $("#anfi").classList.add("fuera"); $("#almaPie").classList.add("fuera");
+    B.classList.remove("apagado"); magia(); await espera(900);
+    B.classList.remove("intro"); await espera(100); $("#anfi").classList.remove("fuera");
+    ficha.classList.add("cae"); ponerFicha(); ding(); setTimeout(() => ficha.classList.remove("cae"), 800); confeti(40); await espera(1200);
+    animar("salta");
+    await decir("¡Excelente! Amárrate fuerte, Amanda… ¡tenemos todo un tablero por recorrer! 🎲", { esperar: false });
+    await botones(["#btnTirar"]); callar();
+  } else {
+    plano.classList.remove("oculto"); B.classList.remove("lejos"); $("#anfi").classList.remove("fuera"); camaraGeneral();
+    await decir(pos > 0 ? "¡Has vuelto! Seguimos el viaje justo donde lo dejamos. 🎲" : "¡Has vuelto! ¿Lista para recorrer el tablero? 🎲", { esperar: false });
+    await botones(["#btnTirar"]); callar();
+  }
+  await recorrido();
+  await finalViaje();
+}
+iniciar();
+})();
+</script>
+</body>
+</html>
