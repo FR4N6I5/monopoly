@@ -6,7 +6,7 @@ Juego tipo Monopoly hecho por Francis para jugar con su novia Amanda (Madrid), b
 - `index.html`, `css/juego.css`, `js/` — el juego (sitio estático para GitHub Pages):
   - `js/datos.js` — las 40 casillas (nombres, precios, grupos, miniaturas) y las URLs de las imágenes.
   - `js/reglas.js` — motor del juego (funciones puras sobre el estado JSON). Se prueba con simulaciones en Node.
-  - `js/red.js` + `js/config.js` — Supabase si `config.js` tiene URL y clave; si no, **modo prueba** (varias pestañas del mismo navegador vía localStorage). En modo prueba se pueden trucar los dados desde la consola: `window.dadosTrucados = [[3,3]]`.
+  - `js/red.js` + `js/config.js` — Supabase si `config.js` tiene URL y clave; si no, **modo prueba** (varias pestañas del mismo navegador vía localStorage). `?prueba=1` fuerza el modo prueba aunque haya Supabase. En modo prueba se pueden trucar los dados desde la consola: `window.dadosTrucados = [[3,3]]`, y editar el estado en `localStorage['monopoly-sala:CODIGO']` (subiendo `version`).
   - `js/app.js` — interfaz: inicio, sala de espera, tablero, dados 3D, panel con billetes, cartas, registro.
   - `supabase/salas.sql` — tablas `salas` y `jugadores`, funciones `crear_sala` / `guardar_sala` (versión optimista: solo escribe quien actúa), tiempo real.
 - `referencia/tablero-dia7.html` — el recorrido del día 7 (solo como referencia de diseño, datos y recortes de imágenes; **nada de su experiencia va en el juego**).
@@ -22,7 +22,7 @@ Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tabler
 
 ## Lo que pidió Francis
 - **Modos:** local hasta 4 jugadores en el mismo ordenador, y **online hasta 4 con código de invitación**.
-- **Online:** Supabase, workspace/proyecto **"FJ"** (Francis lo creó y lo conectó por GitHub). Salas + estado de partida + tiempo real.
+- **Online:** Supabase, organización **"FJ"**, proyecto ref `eoepdjbfswltawwcpqtb` (conectado a Claude). Esquema aplicado desde `supabase/salas.sql` (migración `monopoly_salas`). Salas + estado de partida + tiempo real. Para probar online con dos pestañas del mismo navegador, la segunda usa `?yo=2` (otra identidad).
 - **Fichas:** las 3 actuales + una 4.ª: un **barco** (generarla con el mismo estilo plateado; fondo azul puro para recortar).
 - **Reglas** (Monopoly clásico con cambios):
   - Comprar y pagar alquiler; **alquiler doble con el grupo completo**.
@@ -32,11 +32,13 @@ Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tabler
   - **Sin subastas.**
   - **Gate (cárcel):** sales con dobles, pagando $50 o al 3.er turno. 3 dobles seguidos → gate. "¡Al aeropuerto!" → gate.
   - Pasar por Salida: $200.
-- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles, hipotecas boca abajo en el panel, intercambios, modo local, barco.
+- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles (✅ hecho: tabla clásica, construcción pareja, banco 32 casas/12 hoteles, venta a mitad de precio, `casas[i]` 0–4 o 5 = hotel), hipotecas boca abajo en el panel, intercambios, modo local, barco.
 
 ## Reglas de estilo / contenido
 - Estética del calendario: vino (#4a0a17 / #8e0d22), dorado (#e0bb6c), crema, rosa. Letras: Fraunces, Cormorant Garamond, Nunito, Caveat (e Inter en las casillas).
 - **No usar** el personaje oficial del Monopoly (ni versiones parecidas) ni logos/fichas oficiales de Hasbro.
 - El juego **no tiene personajes ni narrador** (nada de Don Capi ni del recorrido del día 7: sin globo de diálogo, paradas, fotos o textos de recuerdo). Los avisos son mensajes cortos sobre el tablero y el registro de jugadas.
 - Sin personas en las imágenes generadas.
+- Casillas como un tablero original: el contenido de cada lado gira hacia el centro (abajo 0°, izquierda 90°, arriba 180°, derecha −90°) con unidades de contenedor (`cqw/cqh`). Orden desde el centro: barra de color → nombre → miniatura → precio. Casas y hoteles van sobre la barra de color y se mantienen de pie (contra-rotados).
+- Casa verde y hotel rojo: una sola imagen de Higgsfield (`IMG.piezas`, Nano Banana Pro 16:9 2K), recortada con `cortar(..., [0, .44, 1])` porque el hotel no está centrado en su mitad.
 - Publicar con GitHub Pages (estático) y verificar en el navegador.

@@ -54,6 +54,7 @@ export const IMG = {
   hojaB: CDN + "hf_20261207_042430_7e5c5423-ae89-4724-b6b3-c2e46a03981b.png",
   hojaC: CDN + "hf_20261207_042604_e3ae2da6-e4f1-4dee-84d4-6cc0dfd4d58f.png",
   fichas: CDN + "hf_20261207_042454_b2ced577-7e5d-4fb4-82f2-3d48033dca9d.png",
+  piezas: CDN + "hf_20261211_215933_97ee3316-4348-4128-b430-8d8c5eca1944.png",   // casa verde (izquierda) y hotel rojo (derecha), Nano Banana Pro
   hojaE: CDN + "hf_20261207_071645_e1896bbf-f9d4-49ab-badd-092157506b4a.png",   // Maribel Resort, Sushi Date
   hojaD: "https://d8j0ntlcm91z4.cloudfront.net/user_3N2cKkdE3k5lLRsG9NmV3KLWtl8/hf_20261207_042825_61e6f0fe-6bdb-4457-a926-6c4ff6007eff.png",
 };

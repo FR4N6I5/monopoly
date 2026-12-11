@@ -3,7 +3,9 @@
 // - Sin configurar → modo prueba: misma máquina, pestañas distintas (localStorage).
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 
-export const online = !!(SUPABASE_URL && SUPABASE_KEY);
+// ?prueba=1 fuerza el modo prueba aunque haya Supabase (para probar en local con dados trucados)
+const forzarPrueba = new URLSearchParams(location.search).get("prueba") === "1";
+export const online = !!(SUPABASE_URL && SUPABASE_KEY) && !forzarPrueba;
 
 function local() {
   const k = (code) => "monopoly-sala:" + code;
@@ -23,7 +25,7 @@ function local() {
 }
 
 async function supa() {
-  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm");
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm");
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
   return {
     async crear(code, state) {

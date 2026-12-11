@@ -1,4 +1,4 @@
--- Salas del Monopoly "Nuestro 2026". Ejecutar una vez en el proyecto Supabase "FJ".
+-- Salas del Monopoly "Nuestro 2026". Aplicado en el proyecto Supabase de FJ (ref eoepdjbfswltawwcpqtb).
 create table if not exists public.salas (
   code text primary key check (code ~ '^[A-Z]{6}$'),
   state jsonb not null,
@@ -65,6 +65,7 @@ end $$;
 drop trigger if exists salas_jugadores on public.salas;
 create trigger salas_jugadores after insert or update of state on public.salas
   for each row execute function public.sincronizar_jugadores();
+revoke all on function public.sincronizar_jugadores() from public, anon, authenticated;
 
 -- tiempo real
 do $$ begin

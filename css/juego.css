@@ -82,10 +82,8 @@ input{font:inherit}
   filter:drop-shadow(0 calc(var(--u)*.06) calc(var(--u)*.04) #0007);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .sp .emo{flex:1;display:grid;place-items:center;font-size:calc(var(--u)*.5);line-height:1;filter:drop-shadow(0 calc(var(--u)*.06) calc(var(--u)*.04) #0006)}
 .sp .nom{flex:none;font:800 calc(var(--u)*.105)/1.05 var(--sans);text-transform:uppercase;letter-spacing:.01em;color:#1d1d1d;padding:calc(var(--u)*.03) calc(var(--u)*.05) 0}
-.sp.izq .nom,.sp.der .nom{font-size:calc(var(--u)*.12)}
 .sp .precio{flex:none;font:800 calc(var(--u)*.1) var(--sans);color:#3b3b3b;padding-top:calc(var(--u)*.02)}
 .sp .color{flex:none;width:72%;height:calc(var(--u)*.07);border-radius:99px;margin:calc(var(--u)*.04) auto calc(var(--u)*.06);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #0003}
-.sp.arr:not(.esq) .color{order:-1;margin:calc(var(--u)*.07) auto calc(var(--u)*.03)}
 .sp:hover{transform:translateY(calc(var(--u)*-.08));box-shadow:inset 0 2px 0 #ffffffb0,inset 0 -3px 0 #00000022,0 calc(var(--u)*.14) calc(var(--u)*.2) #0005;z-index:4}
 .sp:hover .mini{transform:translateY(-4%) scale(1.12)}
 .sp.activa{box-shadow:inset 0 0 0 calc(var(--u)*.05) #ffcf4a,0 0 calc(var(--u)*.6) #ffd96a;background:#fff8dc;z-index:3}
@@ -103,10 +101,6 @@ input{font:inherit}
 /* dueño de la casilla */
 .sp .marca{position:absolute;z-index:3;width:calc(var(--u)*.36);height:calc(var(--u)*.36);border-radius:50%;background:var(--c);border:calc(var(--u)*.035) solid #fff;
   box-shadow:0 calc(var(--u)*.03) calc(var(--u)*.08) #0007;display:grid;place-items:center;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
-.sp.abj .marca{left:50%;bottom:calc(var(--u)*-.2);transform:translateX(-50%)}
-.sp.arr .marca{left:50%;top:calc(var(--u)*-.2);transform:translateX(-50%)}
-.sp.izq .marca{top:50%;left:calc(var(--u)*-.2);transform:translateY(-50%)}
-.sp.der .marca{top:50%;right:calc(var(--u)*-.2);transform:translateY(-50%)}
 .sp .marca img,.sp .marca .emoF{width:82%;height:82%;object-fit:contain;font-size:calc(var(--u)*.2);line-height:1;text-align:center}
 @keyframes pop{0%{scale:0}100%{scale:1}}
 
@@ -321,3 +315,60 @@ input{font:inherit}
 }
 .sp.hipo .mini,.sp.hipo .emo{filter:grayscale(1) opacity(.45)}
 .titulo td[colspan]{text-align:center!important}
+
+/* ======================= casillas como un tablero original ======================= */
+/* cada casilla de lado es una carta alta y estrecha que mira al centro: abajo 0°, izquierda 90°, arriba 180°, derecha −90° */
+.sp{container-type:size}
+.sp .in{inset:auto;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%);justify-content:flex-start;overflow:visible}
+.sp.izq .in{width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}
+.sp.arr .in{transform:translate(-50%,-50%) rotate(180deg)}
+.sp.der .in{width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(-90deg)}
+.sp.esq .in{width:100cqw;height:100cqh;transform:translate(-50%,-50%);justify-content:center}
+/* de la barra de color hacia fuera: barra → nombre → miniatura → precio */
+.sp .color{position:relative;flex:none;width:100%;height:calc(var(--u)*.27);margin:0;border-radius:calc(var(--u)*.13) calc(var(--u)*.13) 0 0;border-bottom:1.5px solid #2a2a2a;
+  box-shadow:inset 0 2px 0 #ffffff55,inset 0 -2px 0 #0002}
+.sp .nom{padding:calc(var(--u)*.06) calc(var(--u)*.04) 0;font-size:calc(var(--u)*.1)}
+.sp .sinColor{height:calc(var(--u)*.06)}
+.sp .mini{margin:calc(var(--u)*.03) auto 0;width:94%}
+.sp .emo{font-size:calc(var(--u)*.46)}
+.sp .precio{padding:calc(var(--u)*.02) 0 calc(var(--u)*.07)}
+/* dueño: en el borde de fuera */
+.sp .in > .marca{left:50%;bottom:calc(var(--u)*-.21);transform:translateX(-50%)}
+
+/* casas verdes y hotel rojo sobre la barra de color */
+.casas{position:absolute;left:0;right:0;top:calc(var(--u)*-.14);height:calc(var(--u)*.36);display:flex;justify-content:space-evenly;align-items:flex-end;pointer-events:none;z-index:4}
+.casas img{height:100%;width:auto;filter:drop-shadow(0 calc(var(--u)*.03) calc(var(--u)*.03) #0008)}
+.casas .hotel{height:calc(var(--u)*.44)}
+.casas .pieza{display:block;height:100%;aspect-ratio:1;font-size:calc(var(--u)*.28);line-height:1}
+.casas .cae{animation:caeCasa .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes caeCasa{0%{transform:translateY(-140%) scale(1.2);opacity:0}60%{opacity:1}}
+
+/* ventana de construir */
+#modal .obras{width:min(94vw,640px);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fffaf0,#f4e8cf);color:#2b1a14;border-radius:24px;padding:26px 28px;box-shadow:0 0 0 2px var(--oro),0 30px 70px #000c;position:relative;animation:subeC .5s cubic-bezier(.3,1.4,.5,1)}
+#modal .obras h3{font:700 30px var(--fraunces);color:var(--vino2)}
+#modal .obras .sub{font:600 14px var(--sans);color:#7a6a58;margin:4px 0 16px}
+.obra{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px #ecdcb9;margin-bottom:10px}
+.obra .im{width:64px;height:64px;background:center/contain no-repeat}
+.obra b{display:block;font:800 16px var(--redonda)}
+.obra small{font:600 12.5px var(--sans);color:#7a6a58}
+.obra .piezas{display:flex;gap:4px;height:26px;margin-top:4px;align-items:flex-end}
+.obra .piezas img{height:100%}
+.obra .piezas .hotel{height:30px}
+.obra .ctl{display:flex;align-items:center;gap:8px}
+.obra .ctl button{width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;font:800 20px var(--redonda);background:linear-gradient(180deg,#ffe7a8,#d9a94f);box-shadow:0 4px 0 #9b7030;color:#3a0a12}
+.obra .ctl button:disabled{opacity:.3;cursor:not-allowed}
+.obra .ctl span{min-width:62px;text-align:center;font:800 13px var(--sans)}
+#modal .obras .resumen{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font:700 15px var(--redonda)}
+#modal .obras .resumen .aviso{font:700 13px var(--sans);color:#b3263a}
+.btnObras{grid-column:1/-1;justify-self:start;margin-top:8px;border:none;cursor:pointer;padding:6px 12px;border-radius:999px;font:800 12.5px var(--redonda);color:#3a0a12;background:linear-gradient(180deg,#ffe7a8,#d9a94f);box-shadow:0 3px 0 #9b7030}
+.btnObras:disabled{opacity:.45;cursor:not-allowed}
+.btnsObras{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+/* fila del alquiler que se aplica ahora */
+.titulo tr.ahora td{background:linear-gradient(90deg,#f6dd96,#e9c46a);font-weight:900}
+.titulo tr.ahora td:first-child{border-radius:4px 0 0 4px;padding-left:5px}
+.titulo tr.ahora td:last-child{border-radius:0 4px 4px 0;padding-right:5px}
+/* las piezas y el sello del dueño se quedan de pie (como objetos sobre la mesa), aunque la carta esté girada */
+.sp.izq .casas > *,.sp.izq .marca > *{rotate:-90deg}
+.sp.arr .casas > *,.sp.arr .marca > *{rotate:180deg}
+.sp.der .casas > *,.sp.der .marca > *{rotate:90deg}
+.sp.izq .casas .hotel,.sp.der .casas .hotel{height:calc(var(--u)*.4)}

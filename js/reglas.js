@@ -27,6 +27,8 @@ export const ALQ = {
   37: [35, 175, 500, 1100, 1300, 1500], 39: [50, 200, 600, 1400, 1700, 2000],
 };
 export const precioCasa = (i) => (i < 10 ? 50 : i < 20 ? 100 : i < 30 ? 150 : 200);
+export const CASAS_BANCO = 32, HOTELES_BANCO = 12, HOTEL = 5;   // casas[i]: 0–4 casas, 5 = hotel
+export const COLORES = ["marron", "celeste", "rosa", "naranja", "rojo", "amarillo", "verde", "azul"];
 export const ALQ_TRANSPORTE = [25, 50, 100, 200];
 // hipoteca a la manera de Francis: el banco da la mitad, deshipotecar cuesta el precio completo
 export const valorHipoteca = (i) => PRECIO[i] / 2;
@@ -79,7 +81,7 @@ const barajar = (n, rnd) => { const a = [...Array(n).keys()]; for (let i = n - 1
 
 /* ---------- estado ---------- */
 export function salaNueva(code, yo) {
-  return { v: 2, code, fase: "sala", host: yo.id, j: [jugadorNuevo(yo, 0)], dueno: {}, hip: {}, turno: 0, dobles: 0, dados: null,
+  return { v: 2, code, fase: "sala", host: yo.id, j: [jugadorNuevo(yo, 0)], dueno: {}, hip: {}, casas: {}, turno: 0, dobles: 0, dados: null,
     puedeTirar: true, pendiente: null, mazos: null, ev: [], n: 0, ganador: null };
 }
 export function jugadorNuevo(yo, k) {
@@ -106,7 +108,15 @@ function evento(s, e) { s.n++; s.ev.push({ ...e, n: s.n }); if (s.ev.length > 60
 const actual = (s) => s.j[s.turno];
 export const propiedadesDe = (s, k) => Object.keys(s.dueno).filter((i) => s.dueno[i] === k).map(Number).sort((a, b) => a - b);
 export const grupoCompleto = (s, i, k) => GRUPOS[grupoDe(i)].every((x) => s.dueno[x] === k);
-export const patrimonioLiquido = (s, k) => s.j[k].dinero + propiedadesDe(s, k).filter((i) => !s.hip[i]).reduce((a, i) => a + valorHipoteca(i), 0);
+export const nivel = (s, i) => (s.casas && s.casas[i]) || 0;
+const valorVentaCasas = (i, n) => n * precioCasa(i) / 2;   // vender al banco devuelve la mitad (el hotel cuenta como 5 compras)
+export const patrimonioLiquido = (s, k) => s.j[k].dinero + propiedadesDe(s, k).reduce((a, i) => a + valorVentaCasas(i, nivel(s, i)) + (s.hip[i] ? 0 : valorHipoteca(i)), 0);
+export function enBanco(s) {   // casas y hoteles que le quedan al banco
+  let c = 0, h = 0; Object.values(s.casas || {}).forEach((n) => { if (n === HOTEL) h++; else c += n; });
+  return { casas: CASAS_BANCO - c, hoteles: HOTELES_BANCO - h };
+}
+export const grupoConCasas = (s, g) => (GRUPOS[g] || []).some((i) => nivel(s, i) > 0);
+export const puedeConstruirGrupo = (s, k, g) => COLORES.includes(g) && GRUPOS[g].every((i) => s.dueno[i] === k && !s.hip[i]);
 // quién puede actuar ahora (para la interfaz y para validar)
 export const quienActua = (s) => (s.fase !== "juego" ? -1 : s.pendiente && s.pendiente.tipo === "deuda" ? s.pendiente.de : s.turno);
 
@@ -115,26 +125,36 @@ export function alquiler(s, i, suma, mod = {}) {
   if (k == null || s.hip[i]) return 0;
   if (g === "transporte") { const n = GRUPOS.transporte.filter((x) => s.dueno[x] === k).length; return ALQ_TRANSPORTE[n - 1] * (mod.doble ? 2 : 1); }
   if (g === "servicio") return suma * (mod.x10 || grupoCompleto(s, i, k) ? 10 : 4);
-  return ALQ[i][0] * (grupoCompleto(s, i, k) ? 2 : 1);   // alquiler doble con el grupo completo
+  const n = nivel(s, i);
+  if (n > 0) return ALQ[i][n];
+  return ALQ[i][0] * (grupoCompleto(s, i, k) ? 2 : 1);   // alquiler doble con el grupo completo y sin casas
+}
+// por qué se cobra ese alquiler (para el aviso)
+export function detalleAlquiler(s, i, suma, mod = {}) {
+  const k = s.dueno[i], g = grupoDe(i);
+  if (g === "transporte") return { tipo: "t", n: GRUPOS.transporte.filter((x) => s.dueno[x] === k).length, doble: !!mod.doble };
+  if (g === "servicio") return { tipo: "s", mult: mod.x10 || grupoCompleto(s, i, k) ? 10 : 4, suma };
+  return { tipo: "c", nivel: nivel(s, i), completo: grupoCompleto(s, i, k) };
 }
 
 /* ---------- pagos, deudas y bancarrota ---------- */
 // mueve dinero; a = índice de quien cobra o null (banco). Si no hay efectivo:
 // - si puede hipotecar lo suficiente → queda una deuda pendiente (hipotecar y pagar, o declararse en bancarrota)
 // - si ni así llega → bancarrota directa.
-function pagar(s, de, a, x, motivo, luego) {
+function pagar(s, de, a, x, motivo, luego, det) {
   const p = s.j[de];
-  if (p.dinero >= x) { p.dinero -= x; if (a != null) s.j[a].dinero += x; evento(s, { tipo: "pago", de, a, x, motivo }); return true; }
+  if (p.dinero >= x) { p.dinero -= x; if (a != null) s.j[a].dinero += x; evento(s, { tipo: "pago", de, a, x, motivo, det }); return true; }
   if (patrimonioLiquido(s, de) >= x) {
-    s.pendiente = { tipo: "deuda", de, a, x, motivo, luego: luego || null };
-    evento(s, { tipo: "deuda", de, a, x, motivo });
+    s.pendiente = { tipo: "deuda", de, a, x, motivo, luego: luego || null, det: det || null };
+    evento(s, { tipo: "deuda", de, a, x, motivo, det });
     return false;
   }
   quebrar(s, de, a);
   return false;
 }
 function quebrar(s, k, acreedor) {
-  const p = s.j[k];
+  const p = s.j[k]; s.casas = s.casas || {};
+  propiedadesDe(s, k).forEach((i) => { const n = nivel(s, i); if (n) { p.dinero += valorVentaCasas(i, n); delete s.casas[i]; } });
   if (acreedor != null && p.dinero > 0) s.j[acreedor].dinero += p.dinero;
   p.quiebra = true; p.enGate = false; p.dinero = 0;
   propiedadesDe(s, k).forEach((i) => { if (acreedor != null) s.dueno[i] = acreedor; else { delete s.dueno[i]; delete s.hip[i]; } });
@@ -148,6 +168,7 @@ function quebrar(s, k, acreedor) {
 
 export function hipotecar(s, k, i) {
   if (quienActua(s) !== k || s.dueno[i] !== k || s.hip[i]) return;
+  if (grupoConCasas(s, grupoDe(i))) return;   // primero hay que vender las casas del grupo
   s.hip[i] = true; s.j[k].dinero += valorHipoteca(i);
   evento(s, { tipo: "hipoteca", j: k, c: i, x: valorHipoteca(i) });
 }
@@ -166,7 +187,7 @@ export function pagarDeuda(s) {
     otros.forEach((k) => { p.dinero -= parte; s.j[k].dinero += parte; evento(s, { tipo: "pago", de: d.de, a: k, x: parte, motivo: "carta" }); });
   } else {
     p.dinero -= d.x; if (d.a != null) s.j[d.a].dinero += d.x;
-    evento(s, { tipo: "pago", de: d.de, a: d.a, x: d.x, motivo: d.motivo });
+    evento(s, { tipo: "pago", de: d.de, a: d.a, x: d.x, motivo: d.motivo, det: d.det });
   }
   if (d.luego && d.luego.mover) mover(s, d.luego.mover, d.luego.mover);
 }
@@ -200,7 +221,7 @@ function caer(s, suma, mod = {}) {
   if (d == null) { s.pendiente = { tipo: "comprar", c: i }; return; }
   if (d === s.turno) return;
   if (s.hip[i]) { evento(s, { tipo: "hipotecada", j: s.turno, c: i }); return; }
-  pagar(s, s.turno, d, alquiler(s, i, suma, mod), "alquiler:" + i);
+  pagar(s, s.turno, d, alquiler(s, i, suma, mod), "alquiler:" + i, null, detalleAlquiler(s, i, suma, mod));
 }
 
 function robar(s, mazo, suma) {
@@ -235,6 +256,14 @@ function robar(s, mazo, suma) {
   }
 }
 function autoHipotecar(s, k, x) {
+  s.casas = s.casas || {};
+  // primero vende casas (de la más alta, para mantener la construcción pareja), luego hipoteca
+  for (let seguir = true; seguir && s.j[k].dinero < x;) {
+    seguir = false;
+    const conCasas = propiedadesDe(s, k).filter((i) => nivel(s, i) > 0).sort((a, b) => nivel(s, b) - nivel(s, a));
+    if (conCasas.length) { const i = conCasas[0], n = nivel(s, i); s.casas[i] = n - 1; if (!s.casas[i]) delete s.casas[i]; s.j[k].dinero += precioCasa(i) / 2;
+      evento(s, { tipo: "obras", j: k, cambios: [[i, n, n - 1]], x: -precioCasa(i) / 2 }); seguir = true; }
+  }
   for (const i of propiedadesDe(s, k)) { if (s.j[k].dinero >= x) break; if (!s.hip[i]) { s.hip[i] = true; s.j[k].dinero += valorHipoteca(i); evento(s, { tipo: "hipoteca", j: k, c: i, x: valorHipoteca(i) }); } }
 }
 
@@ -298,4 +327,36 @@ function pasarTurno(s) {
 export function terminarTurno(s) {
   if (s.fase !== "juego" || s.pendiente || s.puedeTirar) return;
   pasarTurno(s);
+}
+
+/* ---------- casas y hoteles ---------- */
+// plan = { casilla: nivel nuevo (0–5) } para las casillas de UN grupo. Devuelve { coste, error }.
+export function evaluarObras(s, k, g, plan) {
+  if (!COLORES.includes(g)) return { error: "Aquí no se construye." };
+  const ids = GRUPOS[g];
+  if (!ids.every((i) => s.dueno[i] === k)) return { error: "Necesitas el grupo completo." };
+  const nuevo = ids.map((i) => (plan[i] != null ? plan[i] : nivel(s, i)));
+  if (nuevo.some((n) => !Number.isInteger(n) || n < 0 || n > HOTEL)) return { error: "Nivel no válido." };
+  if (Math.max(...nuevo) - Math.min(...nuevo) > 1) return { error: "Construcción pareja: máximo 1 casa de diferencia en el grupo." };
+  let coste = 0, sube = false;
+  ids.forEach((i, x) => { const d = nuevo[x] - nivel(s, i); if (d > 0) { coste += d * precioCasa(i); sube = true; } else coste += d * precioCasa(i) / 2; });
+  if (sube && ids.some((i) => s.hip[i])) return { error: "No se construye con propiedades hipotecadas en el grupo." };
+  // límite del banco con el resultado final
+  const prueba = { ...s.casas }; ids.forEach((i, x) => { if (nuevo[x]) prueba[i] = nuevo[x]; else delete prueba[i]; });
+  const b = enBanco({ casas: prueba });
+  if (sube && b.casas < 0) return { coste, error: "El banco no tiene más casas." };
+  if (sube && b.hoteles < 0) return { coste, error: "El banco no tiene más hoteles." };
+  return { coste, sube, nuevo };
+}
+export function obras(s, k, g, plan) {
+  if (quienActua(s) !== k) return;
+  s.casas = s.casas || {};
+  const deuda = s.pendiente && s.pendiente.tipo === "deuda";
+  const r = evaluarObras(s, k, g, plan);
+  if (r.error || (deuda && r.sube) || r.coste > s.j[k].dinero) return;
+  const cambios = [];
+  GRUPOS[g].forEach((i, x) => { const a = nivel(s, i), n = r.nuevo[x]; if (a !== n) { cambios.push([i, a, n]); if (n) s.casas[i] = n; else delete s.casas[i]; } });
+  if (!cambios.length) return;
+  s.j[k].dinero -= r.coste;
+  evento(s, { tipo: "obras", j: k, cambios, x: r.coste });
 }
