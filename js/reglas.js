@@ -47,7 +47,7 @@ export const CARTAS = {
     { txt: "Vete a esquiar, avanza hasta Sierra Nevada.", ef: "Avanza hasta Sierra Nevada. Si pasas por la Salida, cobra $200.", ir: 14 },
     { txt: "Ve a la estación más cercana y paga el doble de alquiler si tiene dueño.", ef: "Avanza a la estación o aeropuerto más cercano. Si tiene dueño, le pagas el doble; si no, puedes comprarlo.", transporte: true },
     { txt: "Ve a la estación más cercana y paga el doble de alquiler si tiene dueño.", ef: "Avanza a la estación o aeropuerto más cercano. Si tiene dueño, le pagas el doble; si no, puedes comprarlo.", transporte: true },
-    { txt: "¡Sushi Time!", ef: "Avanza hasta Sushi Date. Si pasas por la Salida, cobra $200.", ir: 12 },
+    { txt: "¡Sushi Time!", ef: "Avanza hasta Sushi Cero. Si pasas por la Salida, cobra $200.", ir: 12 },
     { txt: "Eres el más guapo de la relación, cobra $50.", ef: "Cobra $50.", x: 50 },
     { txt: "Como eres tan ladrón, ten esto por si lo necesitas…", ef: "Sal gratis del gate. Guárdala hasta que la necesites.", libre: true },
     { txt: "¿A dónde tan deprisa?", ef: "Retrocede 3 casillas.", atras: 3 },
@@ -73,7 +73,7 @@ export const CARTAS = {
     { txt: "Perdiste la competencia de más besos en el día.", ef: "Paga $100.", x: -100 },
     { txt: "A veces hace bien regresar a donde todo empezó.", ef: "Avanza hasta la Salida y cobra $200.", ir: 0 },
     { txt: "Cuando eres el que más quiere, pasan cosas buenas…", ef: "Cobra $200.", x: 200 },
-    { txt: "Le debes un café a tu pareja.", ef: "Paga $50.", x: -50 },
+    { txt: "Le debes un café a tu pareja.", ef: "Paga $50 al otro jugador (a cada uno si sois más).", cada: -50 },
     { txt: "Reparaciones de año nuevo.", ef: "Paga $40 por cada casa y $115 por cada hotel.", rep: [40, 115] },
     { txt: "Tu pareja se olvidó de vuestro mesaniversario.", ef: "Cobra $25.", x: 25 },
   ],
@@ -163,6 +163,7 @@ function quebrar(s, k, acreedor) {
   p.pases.forEach((c) => s.mazos[c.mazo].push(c.idx)); p.pases = [];
   evento(s, { tipo: "quiebra", j: k, a: acreedor });
   if (s.pendiente && s.pendiente.de === k) s.pendiente = null;
+  if (s.oferta && (s.oferta.de === k || s.oferta.a === k)) s.oferta = null;
   const vivos = s.j.filter((x) => !x.quiebra);
   if (vivos.length === 1) { s.fase = "fin"; s.ganador = s.j.indexOf(vivos[0]); s.pendiente = null; evento(s, { tipo: "fin", j: s.ganador }); return; }
   if (k === s.turno) { s.pendiente = null; s.puedeTirar = false; pasarTurno(s); }
@@ -199,12 +200,17 @@ export function bancarrota(s) {
 }
 
 /* ---------- movimiento ---------- */
+// mod.carta: el movimiento lo provoca una tarjeta (caer en la Salida así NO paga doble)
 function mover(s, pasos, suma, mod) {
   const p = actual(s), ruta = [];
   let pos = p.pos, cobra = 0;
   for (let k = 0; k < Math.abs(pasos); k++) { pos = (pos + (pasos > 0 ? 1 : N - 1)) % N; ruta.push(pos); if (pos === 0 && pasos > 0) cobra++; }
   p.pos = pos; evento(s, { tipo: "mov", j: s.turno, ruta });
-  if (cobra) { p.dinero += SALIDA * cobra; evento(s, { tipo: "salida", j: s.turno, x: SALIDA * cobra }); }
+  if (cobra) {
+    const doble = pos === 0 && pasos > 0 && !(mod && mod.carta);   // caer justo en la Salida con los dados: cobra el doble
+    const x = SALIDA * cobra + (doble ? SALIDA : 0);
+    p.dinero += x; evento(s, { tipo: "salida", j: s.turno, x, doble });
+  }
   caer(s, suma, mod);
 }
 const irA = (s, destino, suma, mod) => mover(s, (destino - actual(s).pos + N) % N, suma, mod);
@@ -260,16 +266,16 @@ function robar(s, mazo, suma) {
     return void pagar(s, s.turno, null, total, "reparaciones");
   }
   if (carta.salida400) {   // a la Salida y cobra $400 en total (no 600)
-    const antes = p.dinero; irA(s, 0, suma);
+    const antes = p.dinero; irA(s, 0, suma, { carta: true });
     const falta = 400 - (p.dinero - antes); if (falta > 0) { p.dinero += falta; evento(s, { tipo: "pago", de: null, a: s.turno, x: falta, motivo: "carta" }); }
     return;
   }
-  if (carta.ir != null) return irA(s, carta.ir, suma);
-  if (carta.atras) return mover(s, -carta.atras, suma);
+  if (carta.ir != null) return irA(s, carta.ir, suma, { carta: true });
+  if (carta.atras) return mover(s, -carta.atras, suma, { carta: true });
   if (carta.transporte || carta.servicio) {
     const lista = GRUPOS[carta.transporte ? "transporte" : "servicio"]; let x = p.pos;
     do { x = (x + 1) % N; } while (!lista.includes(x));
-    return irA(s, x, suma, carta.transporte ? { doble: true } : { x10: true });
+    return irA(s, x, suma, carta.transporte ? { doble: true, carta: true } : { x10: true, carta: true });
   }
 }
 function autoHipotecar(s, k, x) {
@@ -376,4 +382,54 @@ export function obras(s, k, g, plan) {
   if (!cambios.length) return;
   s.j[k].dinero -= r.coste;
   evento(s, { tipo: "obras", j: k, cambios, x: r.coste });
+}
+
+/* ---------- intercambios ----------
+   oferta = { de, a, dar: { props: [casillas], dinero, pases }, pedir: { props, dinero, pases } }
+   Cualquier jugador puede proponer (una oferta a la vez); solo el destinatario acepta o rechaza. */
+const ladoVacio = (l) => !l.props.length && !l.dinero && !l.pases;
+function limpiarLado(l) {
+  return { props: [...new Set((l && l.props) || [])].map(Number).filter((i) => esComprable(i)).sort((a, b) => a - b),
+    dinero: Math.max(0, Math.floor(+((l && l.dinero) || 0)) || 0), pases: Math.max(0, Math.floor(+((l && l.pases) || 0)) || 0) };
+}
+export function validarTrato(s, de, a, dar, pedir) {
+  if (s.fase !== "juego") return "La partida no está en juego.";
+  if (de === a || !s.j[de] || !s.j[a] || s.j[de].quiebra || s.j[a].quiebra) return "Jugadores no válidos.";
+  if (ladoVacio(dar) && ladoVacio(pedir)) return "La oferta está vacía.";
+  for (const [k, l] of [[de, dar], [a, pedir]]) {
+    const p = s.j[k];
+    for (const i of l.props) {
+      if (s.dueno[i] !== k) return `${C[i].n} ya no es de ${p.nombre}.`;
+      if (grupoConCasas(s, grupoDe(i))) return `Hay casas en el grupo de ${C[i].n}: hay que venderlas antes.`;
+    }
+    if (l.dinero > p.dinero) return `${p.nombre} no tiene ${"$" + l.dinero}.`;
+    if (l.pases > p.pases.length) return `${p.nombre} no tiene tantos pases.`;
+  }
+  return null;
+}
+export function proponer(s, de, a, dar, pedir) {
+  if (s.oferta) return "Ya hay una oferta pendiente.";
+  dar = limpiarLado(dar); pedir = limpiarLado(pedir);
+  const err = validarTrato(s, de, a, dar, pedir); if (err) return err;
+  s.oferta = { de, a, dar, pedir, n: s.n + 1 };
+  evento(s, { tipo: "oferta", de, a });
+  return null;
+}
+export function cancelarOferta(s, k) {
+  if (!s.oferta || s.oferta.de !== k) return;
+  const { de, a } = s.oferta; s.oferta = null; evento(s, { tipo: "ofertaCancelada", de, a });
+}
+export function responderOferta(s, k, acepta) {
+  const o = s.oferta; if (!o || o.a !== k) return;
+  s.oferta = null;
+  if (!acepta) { evento(s, { tipo: "rechazo", de: o.de, a: o.a }); return; }
+  const err = validarTrato(s, o.de, o.a, o.dar, o.pedir);
+  if (err) { evento(s, { tipo: "rechazo", de: o.de, a: o.a, motivo: err }); return; }
+  const mover1 = (desde, hacia, l) => {
+    l.props.forEach((i) => (s.dueno[i] = hacia));
+    s.j[desde].dinero -= l.dinero; s.j[hacia].dinero += l.dinero;
+    for (let x = 0; x < l.pases; x++) s.j[hacia].pases.push(s.j[desde].pases.pop());
+  };
+  mover1(o.de, o.a, o.dar); mover1(o.a, o.de, o.pedir);
+  evento(s, { tipo: "trato", de: o.de, a: o.a, dar: o.dar, pedir: o.pedir });
 }

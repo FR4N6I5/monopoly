@@ -14,7 +14,7 @@ C[8] = { g: "celeste", n: "Bowling Center Vista Hermosa", s: ["A", 4] };
 C[9] = { g: "celeste", n: "Puerto de Alicante", s: ["A", 5] };
 C[10] = { t: "carcel", n: "En el gate", emo: "✈️" };
 C[11] = { g: "rosa", n: "Maribel Resort", s: ["E", 0] };
-C[12] = { g: "servicio", n: "Sushi Date", emo: "🍣", s: ["E", 1] };
+C[12] = { g: "servicio", n: "Sushi Cero", emo: "🍣", s: ["E", 1] };
 C[13] = { g: "rosa", n: "Granada", s: ["A", 7] };
 C[14] = { g: "rosa", n: "Sierra Nevada", s: ["A", 8] };
 C[15] = { g: "tren", n: "Estación de Alicante", s: ["B", 0] };
@@ -55,6 +55,6 @@ export const IMG = {
   hojaC: CDN + "hf_20261207_042604_e3ae2da6-e4f1-4dee-84d4-6cc0dfd4d58f.png",
   fichas: CDN + "hf_20261207_042454_b2ced577-7e5d-4fb4-82f2-3d48033dca9d.png",
   piezas: CDN + "hf_20261211_215933_97ee3316-4348-4128-b430-8d8c5eca1944.png",   // casa verde (izquierda) y hotel rojo (derecha), Nano Banana Pro
-  hojaE: CDN + "hf_20261207_071645_e1896bbf-f9d4-49ab-badd-092157506b4a.png",   // Maribel Resort, Sushi Date
+  hojaE: CDN + "hf_20261207_071645_e1896bbf-f9d4-49ab-badd-092157506b4a.png",   // Maribel Resort, Sushi Cero
   hojaD: "https://d8j0ntlcm91z4.cloudfront.net/user_3N2cKkdE3k5lLRsG9NmV3KLWtl8/hf_20261207_042825_61e6f0fe-6bdb-4457-a926-6c4ff6007eff.png",
 };

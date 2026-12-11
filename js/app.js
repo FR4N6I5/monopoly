@@ -249,7 +249,7 @@ function construirTablero() {
     d.style.gridRow = r; d.style.gridColumn = k;
     let h = "";
     if (i === 10) h = `<div class="gate"><div class="emo">✈️🔒</div><div class="nom">EN EL GATE</div><div class="reglas">dobles · $50 · 3 turnos</div></div><div class="visita">DE VISITA</div>`;
-    else if (ESQ.includes(i)) h = `<div class="nom">${c.n}</div><div class="emo">${c.emo}</div>${i === 0 ? '<div class="precio">Cobra $200 al pasar</div>' : ""}`;
+    else if (ESQ.includes(i)) h = `<div class="nom">${c.n}</div><div class="emo">${c.emo}</div>${i === 0 ? '<div class="precio">Cobra $200 al pasar<br>$400 si caes aquí</div>' : ""}`;
     else if (COL[c.g]) h = `<div class="color" style="background:${COL[c.g]}"><div class="casas"></div></div><div class="nom">${c.n}</div><div class="mini" style="background-image:url('${mini(i)}')"></div><div class="precio">$${c.p}</div>`;
     else if (c.g) h = `<div class="sinColor"></div><div class="nom">${c.g === "avion" ? "✈ " : c.g === "tren" ? "🚆 " : ""}${c.n}</div>${c.g === "servicio" ? `<div class="emo">${c.emo}</div>` : `<div class="mini" style="background-image:url('${mini(i)}')"></div>`}<div class="precio">$${c.p}</div>`;
     else h = `<div class="sinColor"></div><div class="nom">${c.n}</div><div class="emo">${c.emo}</div>${c.paga ? `<div class="precio">Paga $${c.paga}</div>` : '<div class="precio">&nbsp;</div>'}`;
@@ -393,6 +393,7 @@ function aviso(txt, color) {
 /* =================================================================== */
 /*  EVENTOS (lo que pasa en cada jugada)                                */
 /* =================================================================== */
+const resumenLado = (l) => [...l.props.map((i) => C[i].n), l.dinero ? dinero(l.dinero) : "", l.pases ? `${l.pases} pase${l.pases > 1 ? "s" : ""} del gate` : ""].filter(Boolean).join(", ") || "nada";
 const casasTxt = (n) => (n === R.HOTEL ? "hotel" : n + (n > 1 ? " casas" : " casa"));
 function porQue(i, d) {   // "3 casas en Altea", "grupo completo en Cine (alquiler doble)"…
   const nom = C[i].n;
@@ -406,7 +407,11 @@ function textoEvento(e, s) {
   switch (e.tipo) {
     case "inicio": return `¡Empieza la partida! Sale ${n(e.j)}.`;
     case "dados": return `${n(e.j)} saca ${e.d[0]} + ${e.d[1]} = ${e.d[0] + e.d[1]}${e.d[0] === e.d[1] ? " (¡dobles!)" : ""}.`;
-    case "salida": return `${n(e.j)} pasa por la Salida y cobra ${x(e.x)}.`;
+    case "salida": return e.doble ? `¡${n(e.j)} cae justo en la Salida y cobra el doble: ${x(e.x)}!` : `${n(e.j)} pasa por la Salida y cobra ${x(e.x)}.`;
+    case "oferta": return `🤝 ${n(e.de)} propone un intercambio a ${n(e.a)}.`;
+    case "ofertaCancelada": return `${n(e.de)} retira su oferta a ${n(e.a)}.`;
+    case "rechazo": return e.motivo ? `La oferta de ${n(e.de)} ya no era válida: ${e.motivo}` : `${n(e.a)} rechaza el intercambio de ${n(e.de)}.`;
+    case "trato": return `🤝 Trato hecho: ${n(e.de)} da ${resumenLado(e.dar)} y ${n(e.a)} da ${resumenLado(e.pedir)}.`;
     case "pago":
       if (e.motivo === "carta") return e.de != null && e.a != null ? `${n(e.de)} paga ${x(e.x)} a ${n(e.a)}.` : e.a != null ? `${n(e.a)} cobra ${x(e.x)}.` : `${n(e.de)} paga ${x(e.x)} al banco.`;
       if (e.motivo.startsWith("alquiler:")) return `${n(e.de)} paga ${x(e.x)} a ${n(e.a)}: ${porQue(+e.motivo.slice(9), e.det)}.`;
@@ -440,7 +445,14 @@ async function verEvento(e, s) {
       for (const x of e.ruta) { posVis[e.j] = x; gateVis[e.j] = false; colocar(e.j, true); clic(); await espera(230); }
       brillo(e.ruta[e.ruta.length - 1]); await espera(250); break;
     }
-    case "salida": aviso(t, col(e.j)); moverDinero(null, e.j, e.x); await espera(500); break;
+    case "salida": aviso(t, col(e.j)); moverDinero(null, e.j, e.x); if (e.doble) ding(); await espera(e.doble ? 900 : 500); break;
+    case "oferta": case "ofertaCancelada": case "rechazo": aviso(t, col(e.de)); await espera(400); break;
+    case "trato": {
+      aviso(t, col(e.de)); ding();
+      e.dar.props.forEach((i) => (duenosVis[i] = e.a)); e.pedir.props.forEach((i) => (duenosVis[i] = e.de)); pintarDuenos({ ...s, dueno: duenosVis });
+      if (e.dar.dinero) moverDinero(e.de, e.a, e.dar.dinero); if (e.pedir.dinero) moverDinero(e.a, e.de, e.pedir.dinero);
+      await espera(1000); break;
+    }
     case "pago": if (e.motivo !== "carta") aviso(t, col(e.de)); moverDinero(e.de, e.a, e.x); await espera(900); break;
     case "deuda": aviso(t, col(e.de)); mal(); await espera(900); break;
     case "compra": aviso(t, col(e.j)); moverDinero(e.j, null, e.x); duenosVis[e.c] = e.j; pintarDuenos({ ...s, dueno: duenosVis }); await espera(800); break;
@@ -475,6 +487,9 @@ function pintarTodo(s) {
   $("#codigoJuego").textContent = s.code; $("#modoJuego").textContent = online ? "online" : "modo prueba";
   pintarJugadores(s); pintarDuenos(s); pintarCasas(casasVis); colocarTodas(); pintarCentro(s); pintarLog(s);
   if (modalTipo === "obras") abrirObras(obrasGrupo, true);
+  const o = s.oferta;
+  if (o && o.a === yoK && modalTipo !== "ofertaRecibida" && ofertaVista !== o.n && !modalTipo) { ofertaVista = o.n; verOferta(); }
+  if (modalTipo === "ofertaRecibida" && !(o && o.a === yoK)) cerrarModal();
   document.querySelectorAll(".tok").forEach((t) => t.classList.toggle("turno", s.fase === "juego" && +t.dataset.k === s.turno));
   if (s.fase === "fin") return pantallaFinal(s);
   const pe = s.pendiente;
@@ -495,13 +510,14 @@ function pintarJugadores(s) {
     }).join("");
     const estado = p.quiebra ? "en bancarrota" : [p.enGate ? `🔒 en el gate (${p.intentos}/3)` : "", p.pases.length ? `🎫 pase ×${p.pases.length}` : ""].filter(Boolean).join(" · ");
     return `<div class="jug caja${s.fase === "juego" && s.turno === k ? " turno" : ""}${p.quiebra ? " fuera" : ""}" data-k="${k}" style="--c:${p.color}">
-      <div class="f">${fichaHTML(p.ficha)}</div>
+      <div class="f${k !== yoK && yoK >= 0 && s.fase === "juego" && !p.quiebra && !s.j[yoK].quiebra ? " tratable" : ""}" title="${k !== yoK ? "Proponer un intercambio a " + esc(p.nombre) : ""}">${fichaHTML(p.ficha)}${k !== yoK && s.fase === "juego" && !p.quiebra ? '<span class="trueque">🤝</span>' : ""}</div>
       <div class="n"><span>${esc(p.nombre)}</span>${k === yoK ? "<small>(tú)</small>" : ""}</div>
       <div class="d"><span class="dinero" data-v="${din}">${dinero(din)}</span><em>${estado}</em></div>
       <div class="billetes">${billetesHTML(din)}</div>
       <div class="props">${grupos}</div>${k === yoK ? botonesObras(s, k) : ""}</div>`;
   }).join("");
   box.querySelectorAll(".mc").forEach((b) => (b.onclick = () => abrirTitulo(+b.dataset.i, "info")));
+  box.querySelectorAll(".jug .f.tratable").forEach((f) => (f.onclick = () => { clic(); abrirTrato(+f.closest(".jug").dataset.k); }));
   box.querySelectorAll(".btnObras").forEach((b) => (b.onclick = () => { clic(); abrirObras(b.dataset.g); }));
   box.querySelectorAll(".dinero").forEach((d) => {
     const k = +d.closest(".jug").dataset.k, antes = pintarJugadores.antes[k], v = +d.dataset.v;
@@ -515,6 +531,95 @@ function botonesObras(s, k) {
   if (!gs.length || s.fase !== "juego") return "";
   const puede = R.quienActua(s) === k && !animando;
   return `<div class="btnsObras">${gs.map((g) => `<button class="btnObras" data-g="${g}" ${puede ? "" : "disabled title='Solo en tu turno'"} style="box-shadow:0 3px 0 #9b7030,inset 4px 0 0 ${COL[g]}">🏠 Construir · ${GRUPO[g].split(" ·")[0]}</button>`).join("")}</div>`;
+}
+
+/* ---------- intercambios ---------- */
+let trato = null, ofertaVista = -1;
+const ladoNuevo = () => ({ props: new Set(), dinero: 0, pases: 0 });
+function pintarOferta(s) {
+  let box = $("#ofertaBox");
+  if (!box) { box = document.createElement("div"); box.id = "ofertaBox"; $("#deuda").after(box); }
+  const o = s.oferta;
+  if (!o || s.fase !== "juego") { box.className = "oculto"; box.innerHTML = ""; return; }
+  box.className = "";
+  const de = s.j[o.de].nombre, a = s.j[o.a].nombre;
+  box.innerHTML = o.de === yoK ? `🤝 Esperando a que ${esc(a)} responda a tu oferta… <button class="enlace" id="ofCancelar">Retirar oferta</button>`
+    : o.a === yoK ? `🤝 ${esc(de)} te propone un intercambio. <button class="enlace" id="ofVer">Ver oferta</button>`
+    : `🤝 ${esc(de)} ha propuesto un intercambio a ${esc(a)}.`;
+  const c = $("#ofCancelar"); if (c) c.onclick = () => actuar((st) => R.cancelarOferta(st, yoK));
+  const v = $("#ofVer"); if (v) v.onclick = () => verOferta();
+}
+function miniCarta(i, s, sel, bloqueada, motivo) {
+  const g = R.grupoDe(i), ico = g === "transporte" ? (C[i].g === "avion" ? "✈" : "🚆") : g === "servicio" ? C[i].emo : "";
+  return `<button class="mt${sel ? " sel" : ""}${s.hip[i] ? " hipo" : ""}" data-i="${i}" ${bloqueada ? `disabled title="${esc(motivo)}"` : ""} style="--g:${colorDe(i)}">
+    <span class="banda"></span><span class="im" style="background-image:url('${mini(i)}')">${!mini(i) ? ico : ""}</span><b>${C[i].n}</b><small>${s.hip[i] ? "hipotecada" : dinero(PRECIO[i])}</small></button>`;
+}
+function ladoHTML(s, k, l, editable, cual) {
+  const p = s.j[k], props = R.propiedadesDe(s, k);
+  const cartas = props.map((i) => {
+    const conCasas = R.grupoConCasas(s, R.grupoDe(i));
+    if (!editable && !l.props.has(i)) return "";
+    return miniCarta(i, s, l.props.has(i), editable && conCasas, "Hay casas en este grupo: véndelas antes");
+  }).join("");
+  const dineroH = editable ? `<div class="din"><input type="range" min="0" max="${p.dinero}" step="10" value="${l.dinero}" data-lado="${cual}"><input type="number" min="0" max="${p.dinero}" step="1" value="${l.dinero}" data-lado="${cual}"></div>`
+    : `<div class="din fija">${l.dinero ? dinero(l.dinero) : "—"}</div>`;
+  const pasesH = p.pases.length || l.pases ? (editable
+    ? `<div class="pas">🎫 Pases del gate: <button data-lado="${cual}" data-d="-1" ${l.pases ? "" : "disabled"}>−</button><b>${l.pases}</b><button data-lado="${cual}" data-d="1" ${l.pases < p.pases.length ? "" : "disabled"}>+</button> <small>de ${p.pases.length}</small></div>`
+    : l.pases ? `<div class="pas">🎫 ${l.pases} pase${l.pases > 1 ? "s" : ""} del gate</div>` : "") : "";
+  return `<div class="ladoT" style="--c:${p.color}"><div class="cabT"><span class="f">${fichaHTML(p.ficha)}</span><div><b>${k === yoK ? "Tú das" : esc(p.nombre) + " da"}</b><small>tiene ${dinero(p.dinero)}</small></div></div>
+    <label>Dinero</label>${dineroH}
+    <label>Propiedades ${editable ? "<small>(toca para elegir)</small>" : ""}</label><div class="cartasT">${cartas || '<span class="vacioT">' + (editable ? "Sin propiedades" : "Ninguna") + "</span>"}</div>${pasesH}</div>`;
+}
+const aPlano = (l) => ({ props: [...l.props], dinero: l.dinero, pases: l.pases });
+function abrirTrato(k) {
+  const s = S; if (!s || s.fase !== "juego" || yoK < 0 || k === yoK) return;
+  if (s.oferta) { if (s.oferta.a === yoK) return verOferta(); avisoGlobal(s.oferta.de === yoK ? "Ya tienes una oferta enviada. Retírala para hacer otra." : "Hay otra oferta pendiente entre otros jugadores.", 3200); return; }
+  if (!trato || trato.k !== k) trato = { k, dar: ladoNuevo(), pedir: ladoNuevo() };
+  pintarTrato();
+}
+function pintarTrato() {
+  const s = S, t = trato, k = t.k;
+  abrirModal("trato", `<div class="trato"><button class="cerrar" aria-label="Cerrar">✕</button><h3>🤝 Intercambio con ${esc(s.j[k].nombre)}</h3>
+    <div class="sub">Elige qué das y qué pides: dinero, propiedades (también hipotecadas) y pases del gate. Las propiedades de un grupo con casas no se pueden cambiar.</div>
+    <div class="lados">${ladoHTML(s, yoK, t.dar, true, "dar")}<div class="flecha">⇄</div>${ladoHTML(s, k, t.pedir, true, "pedir")}</div>
+    <div class="resumenT"><span id="trResumen"></span><span class="aviso" id="trError"></span><button class="btn llama" id="trEnviar">Enviar oferta</button></div></div>`);
+  const m = $("#modal");
+  m.querySelectorAll(".lados .mt").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, lado = S.dueno[i] === yoK ? t.dar : t.pedir; clic();
+    lado.props.has(i) ? lado.props.delete(i) : lado.props.add(i); b.classList.toggle("sel"); resumenTrato();
+  }));
+  m.querySelectorAll(".din input").forEach((inp) => (inp.oninput = () => {
+    const l = t[inp.dataset.lado], max = +inp.max; l.dinero = Math.max(0, Math.min(max, Math.floor(+inp.value || 0)));
+    inp.parentElement.querySelectorAll("input").forEach((o) => { if (o !== inp) o.value = l.dinero; }); resumenTrato();
+  }));
+  m.querySelectorAll(".pas button").forEach((b) => (b.onclick = () => { clic(); t[b.dataset.lado].pases += +b.dataset.d; pintarTrato(); }));
+  $("#trEnviar").onclick = async () => {
+    let err = null;
+    await actuar((st) => { err = R.proponer(st, yoK, k, aPlano(t.dar), aPlano(t.pedir)); });
+    if (err) { $("#trError").textContent = err; mal(); return; }
+    trato = null; cerrarModal(); avisoGlobal("Oferta enviada 🤝");
+  };
+  resumenTrato();
+}
+function resumenTrato() {
+  const s = S, t = trato; if (!t || !$("#trResumen")) return;
+  const dar = aPlano(t.dar), pedir = aPlano(t.pedir);
+  $("#trResumen").innerHTML = `Das: <b>${esc(resumenLado(dar))}</b> · Recibes: <b>${esc(resumenLado(pedir))}</b>`;
+  const err = R.validarTrato(s, yoK, t.k, dar, pedir);
+  $("#trError").textContent = err && !/vacía/.test(err) ? err : "";
+  $("#trEnviar").disabled = !!err;
+}
+function verOferta() {
+  const s = S, o = s && s.oferta; if (!o || o.a !== yoK) return;
+  const comoSet = (l) => ({ props: new Set(l.props), dinero: l.dinero, pases: l.pases });
+  const err = R.validarTrato(s, o.de, o.a, o.dar, o.pedir);
+  abrirModal("ofertaRecibida", `<div class="trato"><button class="cerrar" aria-label="Cerrar">✕</button><h3>🤝 ${esc(s.j[o.de].nombre)} te propone un intercambio</h3>
+    <div class="sub">Si aceptas, el cambio se hace al momento. Las propiedades hipotecadas siguen hipotecadas.</div>
+    <div class="lados">${ladoHTML(s, o.de, comoSet(o.dar), false, "dar").replace(esc(s.j[o.de].nombre) + " da", esc(s.j[o.de].nombre) + " te da")}<div class="flecha">⇄</div>${ladoHTML(s, yoK, comoSet(o.pedir), false, "pedir").replace("Tú das", "Tú le das")}</div>
+    <div class="resumenT"><span class="aviso">${err ? esc(err) : ""}</span><span></span>
+      <div style="display:flex;gap:10px"><button class="btn sec" id="ofNo">Rechazar</button><button class="btn llama" id="ofSi" ${err ? "disabled" : ""}>Aceptar</button></div></div></div>`);
+  $("#ofSi").onclick = () => { cerrarModal(); actuar((st) => R.responderOferta(st, yoK, true)); };
+  $("#ofNo").onclick = () => { cerrarModal(); actuar((st) => R.responderOferta(st, yoK, false)); };
 }
 
 /* ---------- ventana de construir / vender ---------- */
@@ -556,6 +661,7 @@ function pintarCentro(s) {
   ind.style.setProperty("--c", p.color);
   ind.innerHTML = `${fichaHTML(p.ficha)}<span><small>Turno de</small><br>${mio ? "¡Tú, " + esc(p.nombre) + "!" : esc(p.nombre)}</span>`;
   if (animando) return;
+  pintarOferta(s);
   const pe = s.pendiente, actor = R.quienActua(s);
   if (pe && pe.tipo === "deuda") {
     const d = s.j[pe.de], a = pe.a != null ? s.j[pe.a].nombre : pe.motivo === "carta:reparto" ? "los demás jugadores" : "el banco";

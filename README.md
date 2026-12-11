@@ -59,6 +59,7 @@ Durante la partida:
 - **Barra espaciadora** = tirar los dados / terminar el turno.
 - Toca cualquier casilla para ver su **título de propiedad** (la fila del alquiler que se aplica ahora sale en dorado).
 - Con un grupo de color completo aparece **🏠 Construir** en tu panel.
+- Toca la **ficha del otro jugador** en el panel para proponerle un **intercambio** (dinero, propiedades y pases del gate). La otra persona lo acepta o lo rechaza.
 - Toca tus mini-cartas del panel para **hipotecar** (el banco te da la mitad; para deshipotecar pagas el precio completo).
 - Si recargas la página o cierras el navegador, al volver con el mismo enlace entras de nuevo en tu partida.
 
@@ -67,7 +68,7 @@ Durante la partida:
 - Alquiler **doble** con el grupo completo sin casas; con casas u hoteles, la tabla del título.
 - **Sin subastas**: si no compras, la casilla se queda en el banco.
 - **Gate** (la cárcel): sales con dobles, pagando $50 o al tercer turno. Tres dobles seguidos o caer en **¡Al aeropuerto!** → al gate.
-- Pasar por la **Salida**: $200.
+- Pasar por la **Salida**: $200. Si caes **justo** en la Salida con los dados, cobras **$400** (si te lleva una tarjeta, lo normal).
 - **Bancarrota**: si no puedes pagar ni vendiendo casas ni hipotecando, quedas fuera y tus propiedades pasan a quien te arruinó. Gana el último que quede.
 
 ---

@@ -15,7 +15,7 @@ Juego tipo Monopoly hecho por Francis para jugar con su novia Amanda (Madrid), b
 ## Tablero (40 casillas, sentido de la ficha)
 Esquinas: 0 Salida (cobra $200), 10 **En el gate** / De visita, 20 Parking gratis, 30 **¡Al aeropuerto!** (manda al gate).
 - Abajo 1–9: Retiro $60, Cofre, Bernabéu $60, Impuesto de besos (paga $200), Estación Barajas $200, Castillo de Santa Bárbara $100, Sorpresa, Bowling Vista Hermosa $100, Puerto de Alicante $120
-- Izquierda 11–19: Maribel Resort $140, Sushi Date $150, Granada $140, Sierra Nevada $160, Estación de Alicante $200, Cine $180, Cofre, Picalagartos $180, Real Jardín Botánico $200
+- Izquierda 11–19: Maribel Resort $140, Sushi Cero $150, Granada $140, Sierra Nevada $160, Estación de Alicante $200, Cine $180, Cofre, Picalagartos $180, Real Jardín Botánico $200
 - Arriba 21–29: Benidorm $220, Sorpresa, Altea $220, Mirador de Altea $240, Aeropuerto de Madrid $200, Lana $260, Parque de Atracciones $260, Samoa Café $150, Plaza Sol $280
 - Derecha 31–39: Funchal $300, Porto Moniz $300, Cofre, Calheta $320, Aeropuerto de Madeira $200, Sorpresa, Murcia $350, Impuesto de lujo (paga $100), Alicante $400
 Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tablero-dia7.html`.
@@ -31,8 +31,8 @@ Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tabler
   - **Hipotecas a la manera de Francis:** el banco te da **la mitad** del precio; para deshipotecar pagas **el precio original completo**.
   - **Sin subastas.**
   - **Gate (cárcel):** sales con dobles, pagando $50 o al 3.er turno. 3 dobles seguidos → gate. "¡Al aeropuerto!" → gate.
-  - Pasar por Salida: $200.
-- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles (✅ hecho: tabla clásica, construcción pareja, banco 32 casas/12 hoteles, venta a mitad de precio, `casas[i]` 0–4 o 5 = hotel), hipotecas boca abajo en el panel, intercambios, modo local, barco.
+  - Pasar por Salida: $200. **Caer justo en la Salida con los dados: $400** (si te lleva una tarjeta, lo normal).
+- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles (✅ hecho: tabla clásica, construcción pareja, banco 32 casas/12 hoteles, venta a mitad de precio, `casas[i]` 0–4 o 5 = hotel), intercambios (✅ hecho: tocando la ficha del otro jugador en el panel; dinero, propiedades y pases; una oferta a la vez en `s.oferta`), hipotecas boca abajo en el panel, modo local, barco.
 
 ## Reglas de estilo / contenido
 - Estética del calendario: vino (#4a0a17 / #8e0d22), dorado (#e0bb6c), crema, rosa. Letras: Fraunces, Cormorant Garamond, Nunito, Caveat (e Inter en las casillas).
