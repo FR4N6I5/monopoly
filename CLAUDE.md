@@ -23,7 +23,7 @@ Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tabler
 ## Lo que pidió Francis
 - **Modos:** local hasta 4 jugadores en el mismo ordenador, y **online hasta 4 con código de invitación**.
 - **Online:** Supabase, organización **"FJ"**, proyecto ref `eoepdjbfswltawwcpqtb` (conectado a Claude). Esquema aplicado desde `supabase/salas.sql` (migración `monopoly_salas`). Salas + estado de partida + tiempo real. Para probar online con dos pestañas del mismo navegador, la segunda usa `?yo=2` (otra identidad).
-- **Fichas:** las 3 actuales + una 4.ª: un **barco** (generarla con el mismo estilo plateado; fondo azul puro para recortar).
+- **Fichas:** perrito, coche, sombrero y una 4.ª: **princesa** plateada (✅ `IMG.princesa`, Nano Banana Pro; princesa de cuento genérica, no un personaje con derechos). Sustituye al barco que se había planeado.
 - **Reglas** (Monopoly clásico con cambios):
   - Comprar y pagar alquiler; **alquiler doble con el grupo completo**.
   - Casas y hoteles (construcción pareja).
@@ -32,13 +32,13 @@ Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tabler
   - **Sin subastas.**
   - **Gate (cárcel):** sales con dobles, pagando $50 o al 3.er turno. 3 dobles seguidos → gate. "¡Al aeropuerto!" → gate.
   - Pasar por Salida: $200. **Caer justo en la Salida con los dados: $400** (si te lleva una tarjeta, lo normal).
-- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles (✅ hecho: tabla clásica, construcción pareja, banco 32 casas/12 hoteles, venta a mitad de precio, `casas[i]` 0–4 o 5 = hotel), intercambios (✅ hecho: tocando la ficha del otro jugador en el panel; dinero, propiedades y pases; una oferta a la vez en `s.oferta`), hipotecas boca abajo en el panel, modo local, barco.
+- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles (✅ hecho: tabla clásica, construcción pareja, banco 32 casas/12 hoteles, venta a mitad de precio, `casas[i]` 0–4 o 5 = hotel), intercambios (✅ hecho: tocando la ficha del otro jugador en el panel; dinero, propiedades y pases; una oferta a la vez en `s.oferta`), hipotecas boca abajo en el panel, modo local.
 
 ## Reglas de estilo / contenido
 - Estética del calendario: vino (#4a0a17 / #8e0d22), dorado (#e0bb6c), crema, rosa. Letras: Fraunces, Cormorant Garamond, Nunito, Caveat (e Inter en las casillas).
 - **No usar** el personaje oficial del Monopoly (ni versiones parecidas) ni logos/fichas oficiales de Hasbro.
 - El juego **no tiene personajes ni narrador** (nada de Don Capi ni del recorrido del día 7: sin globo de diálogo, paradas, fotos o textos de recuerdo). Los avisos son mensajes cortos sobre el tablero y el registro de jugadas.
-- Sin personas en las imágenes generadas.
+- Sin personas en las imágenes generadas (las fichas son figuritas de metal; la princesa la pidió Francis).
 - Casillas como un tablero original: el contenido de cada lado gira hacia el centro (abajo 0°, izquierda 90°, arriba 180°, derecha −90°) con unidades de contenedor (`cqw/cqh`). Orden desde el centro: barra de color → nombre → miniatura → precio. Casas y hoteles van sobre la barra de color y se mantienen de pie (contra-rotados).
 - Casa verde y hotel rojo: una sola imagen de Higgsfield (`IMG.piezas`, Nano Banana Pro 16:9 2K), recortada con `cortar(..., [0, .44, 1])` porque el hotel no está centrado en su mitad.
 - Publicar con GitHub Pages (estático) y verificar en el navegador.

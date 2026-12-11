@@ -59,7 +59,10 @@ async function cortar(url, cols, filas, y0 = 0, y1 = 1, xs = null) {
 }
 const HOJAS = {}, PIEZAS = {}; let FICHAS = {};
 const mini = (i) => { const c = C[i]; return c && c.s && HOJAS[c.s[0]] ? HOJAS[c.s[0]][c.s[1]] || "" : ""; };
-const fichasListas = cortar(IMG.fichas, 3, 1, 0, .37).then((f) => { FICHAS = { perro: f[0], coche: f[1], sombrero: f[2] }; }).catch(() => {});
+const fichasListas = Promise.all([
+  cortar(IMG.fichas, 3, 1, 0, .37).then((f) => { FICHAS.perro = f[0]; FICHAS.coche = f[1]; FICHAS.sombrero = f[2]; }),
+  IMG.princesa ? cortar(IMG.princesa, 1, 1).then((f) => { FICHAS.princesa = f[0]; }) : null,
+].map((p) => Promise.resolve(p).catch((e) => console.warn("fichas", e))));
 const imagenesListas = (async () => {
   try {
     const [a, b, c] = await Promise.all([cortar(IMG.hojaA, 3, 3), cortar(IMG.hojaB, 3, 3), cortar(IMG.hojaC, 3, 3)]);
@@ -71,7 +74,7 @@ const imagenesListas = (async () => {
   if (IMG.piezas) try { const [c, h] = await cortar(IMG.piezas, 2, 1, 0, 1, [0, .44, 1]); PIEZAS.casa = c; PIEZAS.hotel = h; } catch (e) { console.warn("piezas", e); }
 })();
 const piezaHTML = (tipo, cls = "") => (PIEZAS[tipo] ? `<img class="${tipo} ${cls}" src="${PIEZAS[tipo]}" alt="">` : `<span class="pieza ${tipo} ${cls}">${tipo === "hotel" ? "🏨" : "🏠"}</span>`);
-const fichaHTML = (f) => (FICHAS[f] ? `<img src="${FICHAS[f]}" alt="">` : `<span class="emoF">${f === "barco" ? "⛵" : "🎲"}</span>`);
+const fichaHTML = (f) => (FICHAS[f] ? `<img src="${FICHAS[f]}" alt="">` : `<span class="emoF">${f === "princesa" ? "👑" : "🎲"}</span>`);
 
 /* ---------- identidad y estado ---------- */
 // online: el navegador recuerda quién eres; en modo prueba cada pestaña es un jugador distinto
@@ -97,7 +100,7 @@ function avisoGlobal(t, ms = 2600) { const a = $("#aviso"); a.textContent = t; a
 /* =================================================================== */
 function pintarFichasInicio() {
   const box = $("#fichasIn");
-  box.innerHTML = [...R.FICHAS, "barco"].map((f) => `<button data-f="${f}" class="${f === yo.ficha ? "si" : ""}" ${f === "barco" ? "disabled title='Llega en el paso 2'" : ""}>${fichaHTML(f)}<small>${R.NOMBRE_FICHA[f].replace("El ", "")}${f === "barco" ? " · pronto" : ""}</small></button>`).join("");
+  box.innerHTML = R.FICHAS.map((f) => `<button data-f="${f}" class="${f === yo.ficha ? "si" : ""}">${fichaHTML(f)}<small>${R.NOMBRE_FICHA[f].replace(/^(El|La) /, "")}</small></button>`).join("");
   box.querySelectorAll("button:not(:disabled)").forEach((b) => (b.onclick = () => { yo.ficha = b.dataset.f; clic(); pintarFichasInicio(); }));
 }
 function pedirNombre() {

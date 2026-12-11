@@ -4,8 +4,8 @@
 import { C, PRECIO, N } from "./datos.js";
 
 export const DINERO_INICIAL = 1500, SALIDA = 200, MULTA_GATE = 50, GATE = 10, MAX_J = 4;
-export const FICHAS = ["perro", "coche", "sombrero"];          // el barco llega en el paso 2
-export const NOMBRE_FICHA = { perro: "El perrito", coche: "El coche", sombrero: "El sombrero", barco: "El barco" };
+export const FICHAS = ["perro", "coche", "sombrero", "princesa"];
+export const NOMBRE_FICHA = { perro: "El perrito", coche: "El coche", sombrero: "El sombrero", princesa: "La princesa" };
 export const COLORES_J = ["#e8789b", "#3b6fd8", "#2fa36b", "#e0a43a"];
 
 export const GRUPOS = {
