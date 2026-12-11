@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0509">
+<title>Nuestro 2026 · el juego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/juego.css">
+</head>
+<body>
+<div id="fondo"></div><div id="vineta"></div>
+
+<!-- inicio -->
+<section id="inicio" class="pantalla oculto">
+  <div class="tarjeta">
+    <div class="dadosLogo">🎲</div>
+    <h1>Nuestro 2026</h1>
+    <div class="sub">el juego de mesa de Francis &amp; Amanda</div>
+    <label for="nombreIn">Tu nombre</label>
+    <input id="nombreIn" type="text" maxlength="16" placeholder="¿Cómo te llamas?" autocomplete="off">
+    <label>Tu ficha</label>
+    <div class="fichas" id="fichasIn"></div>
+    <button class="btn llama" id="btnCrear" style="width:100%">Crear partida</button>
+    <div class="o">o únete a una</div>
+    <div class="fila">
+      <input id="codigoIn" type="text" maxlength="6" placeholder="CÓDIGO" autocomplete="off">
+      <button class="btn sec" id="btnUnirse" style="flex:none">Unirse con código</button>
+    </div>
+    <div class="error" id="errInicio"></div>
+    <div class="nota" id="notaModo"></div>
+  </div>
+</section>
+
+<!-- sala de espera -->
+<section id="espera" class="pantalla oculto">
+  <div class="tarjeta">
+    <div class="dadosLogo">🎲</div>
+    <label style="text-align:center;margin-top:4px">Código de la partida</label>
+    <div class="codigo" id="codigoSala"></div>
+    <button class="enlace" id="btnCopiar" style="color:#8e0d22">Copiar enlace de invitación</button>
+    <ul class="lista" id="listaEspera"></ul>
+    <button class="btn llama" id="btnEmpezar" style="width:100%">¡Empezar!</button>
+    <div class="nota" id="notaEspera"></div>
+    <button class="enlace" id="btnSalirSala" style="color:#8a6a58;margin-top:12px">Salir</button>
+  </div>
+</section>
+
+<!-- partida -->
+<section id="juego" class="oculto">
+  <div id="zona">
+    <div id="tablero"></div>
+    <div id="avisos"></div>
+  </div>
+  <aside id="panel">
+    <div id="sala" class="caja"><span>Partida <b id="codigoJuego"></b></span><span class="modo" id="modoJuego"></span></div>
+    <div id="jugadores"></div>
+    <div id="diario" class="caja"><h4>Registro de jugadas</h4><ul id="log"></ul></div>
+    <div id="pie"><button class="enlace" id="btnSonido">🔊 Sonido</button><button class="enlace" id="btnSalir">Salir al inicio</button></div>
+  </aside>
+</section>
+
+<div id="modal" class="oculto"></div>
+<div id="pista"></div>
+<div id="aviso"></div>
+<div id="cargando"><div><span class="dado">🎲</span>Preparando el tablero…</div></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

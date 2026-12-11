@@ -1,0 +1,632 @@
+// Monopoly "Nuestro 2026" — interfaz: inicio, sala de espera, tablero, dados, panel y ventanas.
+import { C, COL, GRUPO, ESQ, PRECIO, IMG } from "./datos.js";
+import * as R from "./reglas.js";
+import { red, online } from "./red.js";
+
+const $ = (s) => document.querySelector(s);
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dinero = (x) => "$" + Math.round(x).toLocaleString("es-ES");
+const leer = (st, k) => { try { return JSON.parse(st.getItem(k)); } catch (e) { return null; } };
+const guardar = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const borrar = (st, k) => { try { st.removeItem(k); } catch (e) {} };
+const azar6 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 6); };
+
+/* ---------- sonido ---------- */
+let ac, conSonido = leer(localStorage, "monopoly-sonido") !== false;
+const ctx = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
+function tono(f, d = .08, v = .03, tipo = "sine", t0 = 0, f2) {
+  if (!conSonido) return;
+  try { const a = ctx(), o = a.createOscillator(), g = a.createGain(); o.type = tipo; const t = a.currentTime + t0; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05); } catch (e) {}
+}
+const clic = () => { tono(1400 + Math.random() * 200, .04, .025, "triangle"); tono(180, .06, .03, "sine"); };
+const ding = () => [784, 988, 1319].forEach((f, i) => tono(f, .5, .025, "sine", i * .09));
+const caja = () => [1568, 2093, 2637].forEach((f, i) => tono(f, .18, .02, "square", i * .06));
+const volteo = () => tono(260, .3, .03, "sine", 0, 900);
+const mal = () => tono(220, .35, .03, "sawtooth", 0, 140);
+function ruidoDados() { for (let k = 0; k < 11; k++) tono(180 + Math.random() * 380, .05, .035, "triangle", k * .085 + Math.random() * .03); tono(140, .12, .04, "sine", 1.0); }
+
+/* ---------- miniaturas y fichas (recortadas de las hojas sobre fondo azul) ---------- */
+async function cargar(url) { const im = new Image(); im.crossOrigin = "anonymous"; im.src = url; await im.decode(); return im; }
+function quitarAzul(x, w, h) {
+  const d = x.getImageData(0, 0, w, h), px = d.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], g = px[i + 1], b = px[i + 2], m = Math.max(r, g), az = b - m;
+    if (b > 100 && az > 60) px[i + 3] = 0;
+    else if (b > 70 && az > 25) { px[i + 3] = Math.max(0, 255 - (az - 25) * 7); px[i + 2] = m + 8; }
+    else if (az > 8) px[i + 2] = m + 6;
+  }
+  x.putImageData(d, 0, 0); return d;
+}
+async function cortar(url, cols, filas, y0 = 0, y1 = 1) {
+  const im = await cargar(url); const W = 1500, H = Math.round(im.naturalHeight * W / im.naturalWidth);
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(im, 0, 0, W, H); const px = quitarAzul(x, W, H).data;
+  const out = [], cw = W / cols, zy0 = H * y0, ch = H * (y1 - y0) / filas;
+  for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++) {
+    const X0 = Math.round(k * cw), Y0 = Math.round(zy0 + f * ch), X1 = Math.round(X0 + cw), Y1 = Math.round(Y0 + ch);
+    let a = X1, b = Y1, A = X0, Bb = Y0;
+    for (let y = Y0; y < Y1; y += 2) for (let xx = X0; xx < X1; xx += 2) if (px[(y * W + xx) * 4 + 3] > 90) { if (xx < a) a = xx; if (xx > A) A = xx; if (y < b) b = y; if (y > Bb) Bb = y; }
+    if (A <= a) { out.push(""); continue; }
+    a = Math.max(0, a - 6); b = Math.max(0, b - 6); A = Math.min(W, A + 6); Bb = Math.min(H, Bb + 6);
+    const lado = Math.max(A - a, Bb - b), e = document.createElement("canvas"); e.width = e.height = lado;
+    e.getContext("2d").drawImage(c, a, b, A - a, Bb - b, (lado - (A - a)) / 2, (lado - (Bb - b)) / 2, A - a, Bb - b);
+    out.push(e.toDataURL("image/webp", .9));
+  }
+  return out;
+}
+const HOJAS = {}; let FICHAS = {};
+const mini = (i) => { const c = C[i]; return c && c.s && HOJAS[c.s[0]] ? HOJAS[c.s[0]][c.s[1]] || "" : ""; };
+const fichasListas = cortar(IMG.fichas, 3, 1, 0, .37).then((f) => { FICHAS = { perro: f[0], coche: f[1], sombrero: f[2] }; }).catch(() => {});
+const imagenesListas = (async () => {
+  try {
+    const [a, b, c] = await Promise.all([cortar(IMG.hojaA, 3, 3), cortar(IMG.hojaB, 3, 3), cortar(IMG.hojaC, 3, 3)]);
+    HOJAS.A = a; HOJAS.B = b; HOJAS.C = c;
+  } catch (e) { console.warn("miniaturas", e); }
+  try { HOJAS.D = await cortar(IMG.hojaD, 3, 1); } catch (e) {}
+  try { HOJAS.E = await cortar(IMG.hojaE, 3, 1); } catch (e) {}
+  if (!HOJAS.D && HOJAS.A) HOJAS.D = [HOJAS.A[5]];
+})();
+const fichaHTML = (f) => (FICHAS[f] ? `<img src="${FICHAS[f]}" alt="">` : `<span class="emoF">${f === "barco" ? "⛵" : "🎲"}</span>`);
+
+/* ---------- identidad y estado ---------- */
+// online: el navegador recuerda quién eres; en modo prueba cada pestaña es un jugador distinto
+const almacen = online ? localStorage : sessionStorage;
+const yo = leer(almacen, "monopoly-yo") || {};
+if (!yo.id) yo.id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+if (!yo.nombre) yo.nombre = (online && leer(localStorage, "monopoly-nombre")) || "";
+if (!R.FICHAS.includes(yo.ficha)) yo.ficha = "perro";
+const recordarYo = () => { guardar(almacen, "monopoly-yo", yo); guardar(localStorage, "monopoly-nombre", yo.nombre); };
+
+let code = null, S = null, version = 0, yoK = -1, vistos = 0, cola = Promise.resolve(), dejarDeEscuchar = null;
+let tableroListo = false, ocupado = false, animando = false;
+let posVis = [], gateVis = [], dineroVis = [];
+
+function mostrar(id) { ["inicio", "espera", "juego"].forEach((x) => $("#" + x).classList.toggle("oculto", x !== id)); if (id === "juego") medir(); }
+function avisoGlobal(t, ms = 2600) { const a = $("#aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisoGlobal.t); avisoGlobal.t = setTimeout(() => a.classList.remove("ver"), ms); }
+
+/* =================================================================== */
+/*  INICIO                                                              */
+/* =================================================================== */
+function pintarFichasInicio() {
+  const box = $("#fichasIn");
+  box.innerHTML = [...R.FICHAS, "barco"].map((f) => `<button data-f="${f}" class="${f === yo.ficha ? "si" : ""}" ${f === "barco" ? "disabled title='Llega en el paso 2'" : ""}>${fichaHTML(f)}<small>${R.NOMBRE_FICHA[f].replace("El ", "")}${f === "barco" ? " · pronto" : ""}</small></button>`).join("");
+  box.querySelectorAll("button:not(:disabled)").forEach((b) => (b.onclick = () => { yo.ficha = b.dataset.f; clic(); pintarFichasInicio(); }));
+}
+function pedirNombre() {
+  const n = $("#nombreIn").value.trim().replace(/\s+/g, " ").slice(0, 16);
+  if (!n) { $("#errInicio").textContent = "Escribe tu nombre primero."; $("#nombreIn").focus(); mal(); return null; }
+  yo.nombre = n; recordarYo(); return n;
+}
+const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const nuevoCodigo = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), (x) => LETRAS[x % LETRAS.length]).join("");
+
+$("#btnCrear").onclick = async () => {
+  $("#errInicio").textContent = ""; if (!pedirNombre()) return;
+  const b = $("#btnCrear"); b.disabled = true;
+  try {
+    for (let k = 0; k < 5; k++) {
+      const c = nuevoCodigo(), s = R.salaNueva(c, yo);
+      if (await red.crear(c, s)) return entrar(c, s, 1);
+    }
+    throw new Error("sin código");
+  } catch (e) { console.error(e); $("#errInicio").textContent = "No se pudo crear la partida. Revisa la conexión."; }
+  finally { b.disabled = false; }
+};
+$("#btnUnirse").onclick = async () => {
+  $("#errInicio").textContent = "";
+  const c = $("#codigoIn").value.trim().toUpperCase();
+  if (!/^[A-Z]{6}$/.test(c)) { $("#errInicio").textContent = "El código tiene 6 letras."; mal(); return; }
+  if (!pedirNombre()) return;
+  const b = $("#btnUnirse"); b.disabled = true;
+  try {
+    for (let k = 0; k < 5; k++) {
+      const r = await red.cargar(c);
+      if (!r) { $("#errInicio").textContent = "No hay ninguna partida con ese código."; mal(); return; }
+      if (r.state.j.some((p) => p.id === yo.id)) return entrar(c, r.state, r.version);
+      const s = structuredClone(r.state), err = R.unirse(s, yo);
+      if (err) { $("#errInicio").textContent = err; mal(); if (r.state.fase === "sala") pintarFichasInicio(); return; }
+      const v = await red.guardar(c, r.version, s);
+      if (v) return entrar(c, s, v);
+    }
+    $("#errInicio").textContent = "La sala está muy concurrida, inténtalo otra vez.";
+  } catch (e) { console.error(e); $("#errInicio").textContent = "No se pudo entrar. Revisa la conexión."; }
+  finally { b.disabled = false; }
+};
+$("#codigoIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#btnUnirse").click(); });
+$("#nombreIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#btnCrear").click(); });
+
+function entrar(c, s, v) {
+  code = c; S = null; version = 0; vistos = 0;
+  guardar(almacen, "monopoly-sala", c);
+  history.replaceState(null, "", location.pathname + "?sala=" + c);
+  if (dejarDeEscuchar) dejarDeEscuchar();
+  dejarDeEscuchar = red.escuchar(c, (st, ver) => aplicar(st, ver));
+  aplicar(s, v, true);
+}
+function salir() {
+  if (dejarDeEscuchar) dejarDeEscuchar(); dejarDeEscuchar = null;
+  code = null; S = null; version = 0; tableroListo = false; $("#tablero").innerHTML = "";
+  borrar(almacen, "monopoly-sala"); history.replaceState(null, "", location.pathname);
+  cerrarModal(); $("#nombreIn").value = yo.nombre; pintarFichasInicio(); mostrar("inicio");
+}
+// por si el tiempo real se pierde algo: comprobación periódica
+setInterval(async () => { if (!code || ocupado) return; try { const r = await red.cargar(code); if (r && r.version > version) aplicar(r.state, r.version); } catch (e) {} }, online ? 5000 : 2500);
+
+/* =================================================================== */
+/*  SALA DE ESPERA                                                      */
+/* =================================================================== */
+function pintarEspera(s) {
+  mostrar("espera"); $("#cargando").classList.add("fuera");
+  $("#codigoSala").textContent = s.code;
+  const host = s.j.find((p) => p.id === s.host) || s.j[0];
+  const filas = s.j.map((p) => `<li><span class="pt" style="background:${p.color}"></span>${fichaHTML(p.ficha)}<span>${esc(p.nombre)}${p.id === yo.id ? " (tú)" : ""}</span>${p.id === s.host ? "<em>anfitrión</em>" : ""}</li>`);
+  for (let k = s.j.length; k < R.MAX_J; k++) filas.push(`<li class="vacio">Esperando jugador…</li>`);
+  $("#listaEspera").innerHTML = filas.join("");
+  const soyHost = s.host === yo.id;
+  $("#btnEmpezar").classList.toggle("oculto", !soyHost);
+  $("#btnEmpezar").disabled = s.j.length < 2;
+  $("#notaEspera").innerHTML = (soyHost
+    ? (s.j.length < 2 ? "Comparte el código. Cuando llegue al menos otro jugador, pulsa <b>¡Empezar!</b>" : "¡Listos! Pulsa <b>¡Empezar!</b> cuando estéis todos.")
+    : `Esperando a que <b>${esc(host.nombre)}</b> empiece la partida…`)
+    + (online ? "" : "<br><br><b>Modo prueba</b> (sin Supabase): abre el enlace de invitación en otra pestaña de este navegador para el segundo jugador.");
+}
+$("#btnEmpezar").onclick = () => actuar((s) => R.empezar(s));
+$("#btnCopiar").onclick = async () => {
+  const link = location.origin + location.pathname + "?sala=" + code;
+  try { await navigator.clipboard.writeText(link); avisoGlobal("Enlace copiado ✓"); } catch (e) { avisoGlobal(link, 6000); }
+};
+$("#btnSalirSala").onclick = async () => {
+  if (S && S.fase === "sala") await actuar((s) => { s.j = s.j.filter((p) => p.id !== yo.id); s.j.forEach((p, k) => (p.color = R.COLORES_J[k])); if (s.host === yo.id && s.j[0]) s.host = s.j[0].id; });
+  salir();
+};
+
+/* =================================================================== */
+/*  SINCRONIZACIÓN                                                      */
+/* =================================================================== */
+function aplicar(s, v, primera = false) {
+  if (v <= version) return;
+  const previo = S; S = s; version = v; yoK = s.j.findIndex((p) => p.id === yo.id);
+  if (primera) vistos = s.n;   // al entrar o recargar no se repiten jugadas antiguas
+  cola = cola.then(() => procesar(previo, s)).catch((e) => console.error(e));
+}
+async function actuar(fn) {
+  if (ocupado || !S || !code) return;
+  ocupado = true;
+  try {
+    const s = structuredClone(S); fn(s);
+    if (JSON.stringify(s) === JSON.stringify(S)) return;
+    const v = await red.guardar(code, version, s);
+    if (v == null) { avisoGlobal("Otro jugador se adelantó. Actualizando…"); const r = await red.cargar(code); if (r) aplicar(r.state, r.version); }
+    else aplicar(s, v);
+  } catch (e) { console.error(e); avisoGlobal("No se pudo guardar la jugada. Revisa la conexión.", 4000); }
+  finally { ocupado = false; }
+}
+
+async function procesar(previo, s) {
+  if (s.fase === "sala") { pintarEspera(s); vistos = s.n; return; }
+  if (!tableroListo) {
+    $("#cargando").classList.remove("fuera");
+    await Promise.all([fichasListas, imagenesListas]);
+    construirTablero(); crearFichas(s); tableroListo = true;
+    posVis = s.j.map((p) => p.pos); gateVis = s.j.map((p) => p.enGate); dineroVis = s.j.map((p) => p.dinero);
+    $("#cargando").classList.add("fuera");
+    mostrar("juego"); colocarTodas();
+  }
+  mostrar("juego");
+  const nuevos = s.ev.filter((e) => e.n > vistos);
+  if (nuevos.length) {
+    animando = true; pintarCentro(s); pintarJugadores(s);
+    for (const e of nuevos) { await verEvento(e, s); vistos = e.n; }
+    animando = false;
+  }
+  pintarTodo(s);
+}
+
+/* =================================================================== */
+/*  TABLERO                                                             */
+/* =================================================================== */
+const LADO = 12.2, ES = 1.6;
+let U = 60;
+function celda(i) {
+  if (i === 0) return [11, 11]; if (i < 10) return [11, 11 - i]; if (i === 10) return [11, 1];
+  if (i < 20) return [21 - i, 1]; if (i === 20) return [1, 1]; if (i < 30) return [1, i - 19]; if (i === 30) return [1, 11]; return [i - 29, 11];
+}
+const lado = (i) => (i <= 10 ? "abj" : i < 20 ? "izq" : i <= 30 ? "arr" : "der");
+const colorDe = (i) => COL[C[i].g] || "#cdbf9f";
+function construirTablero() {
+  const tab = $("#tablero"); tab.innerHTML = "";
+  C.forEach((c, i) => {
+    const [r, k] = celda(i), d = document.createElement("div");
+    d.className = "sp " + lado(i) + (ESQ.includes(i) ? " esq" : ""); d.dataset.i = i;
+    d.style.gridRow = r; d.style.gridColumn = k;
+    let h = "";
+    if (i === 10) h = `<div class="gate"><div class="emo">✈️🔒</div><div class="nom">EN EL GATE</div><div class="reglas">dobles · $50 · 3 turnos</div></div><div class="visita">DE VISITA</div>`;
+    else if (ESQ.includes(i)) h = `<div class="nom">${c.n}</div><div class="emo">${c.emo}</div>${i === 0 ? '<div class="precio">Cobra $200 al pasar</div>' : ""}`;
+    else if (COL[c.g]) h = `<div class="mini" style="background-image:url('${mini(i)}')"></div><div class="nom">${c.n}</div><div class="precio">$${c.p}</div><div class="color" style="background:${COL[c.g]}"></div>`;
+    else if (c.g) h = `${c.g === "servicio" ? `<div class="emo">${c.emo}</div>` : `<div class="mini" style="background-image:url('${mini(i)}')"></div>`}<div class="nom">${c.g === "avion" ? "✈ " : c.g === "tren" ? "🚆 " : ""}${c.n}</div><div class="precio">$${c.p}</div><div class="color" style="background:#cdbf9f"></div>`;
+    else h = `<div class="emo">${c.emo}</div><div class="nom">${c.n}</div>${c.paga ? `<div class="precio">Paga $${c.paga}</div>` : ""}<div class="color" style="background:#cdbf9f"></div>`;
+    d.innerHTML = `<div class="in">${h}</div>`;
+    d.onclick = () => { if (R.esComprable(i)) abrirTitulo(i, "info"); else pista(d, c.n); };
+    d.onmouseenter = () => pista(d, c.n + (S && S.dueno[i] != null ? " · de " + S.j[S.dueno[i]].nombre : ""));
+    d.onmouseleave = () => $("#pista").classList.remove("ver");
+    tab.appendChild(d);
+  });
+  const ce = document.createElement("div"); ce.id = "centro";
+  ce.innerHTML = `<div class="mazo m1">❓<br>SORPRESA</div><div class="mazo m2">💌<br>COFRE DE<br>RECUERDOS</div>
+    <div class="banda"><b>NUESTRO 2026</b><i>Amanda &amp; Francis</i></div>
+    <div id="turnoInd"></div>
+    <div id="dados">${cubo(0)}${cubo(1)}</div>
+    <div id="total"></div>
+    <div id="deuda" class="oculto"></div>
+    <div id="acciones"></div>`;
+  tab.appendChild(ce);
+  const d = (S && S.dados) || [5, 2]; ponerDados(d, false);
+}
+function pista(el, txt) { const p = $("#pista"), r = el.getBoundingClientRect(); p.textContent = txt; p.style.left = r.left + r.width / 2 + "px"; p.style.top = r.top + "px"; p.classList.add("ver"); clearTimeout(pista.t); pista.t = setTimeout(() => p.classList.remove("ver"), 1800); }
+
+function medir() {
+  const z = $("#zona").getBoundingClientRect(), estrecho = innerWidth <= 900;
+  const w = estrecho ? innerWidth : z.width, h = estrecho ? innerWidth : z.height;
+  U = Math.max(22, Math.min(w * .95, h * .95) / LADO);
+  document.documentElement.style.setProperty("--u", U + "px");
+  if (tableroListo) colocarTodas();
+}
+addEventListener("resize", medir);
+
+/* ---------- fichas sobre el tablero ---------- */
+function crearFichas(s) {
+  document.querySelectorAll(".tok").forEach((t) => t.remove());
+  s.j.forEach((p, k) => {
+    const t = document.createElement("div"); t.className = "tok"; t.dataset.k = k; t.style.setProperty("--c", p.color);
+    t.innerHTML = `<div class="sombra"></div><div class="aro"></div><div class="pie">${fichaHTML(p.ficha)}</div>`;
+    $("#tablero").appendChild(t);
+  });
+}
+function punto(i, k, enGate) {
+  const n = S ? S.j.length : 1, off = (k - (n - 1) / 2) * .3;
+  const [r, c] = celda(i), p = (m) => (m === 1 ? ES / 2 : m === 11 ? LADO - ES / 2 : ES + (m - 2) + .5);
+  const x = p(c), y = p(r);
+  if (i === 10) return enGate ? [1.02 + off * .7, 11.42] : [.85 + off, 12.12];
+  if (ESQ.includes(i)) return [x + off, y + .55];
+  if (r === 11) return [x + off * .8, LADO - ES + .05];   // por fuera de la casilla, hacia el centro, para no tapar los dibujos
+  if (r === 1) return [x + off * .8, ES + .92];
+  if (c === 1) return [ES + .55 + off, y + .42];
+  return [LADO - ES - .55 + off, y + .42];
+}
+function colocar(k, salto = false, lento = false) {
+  const t = document.querySelector(`.tok[data-k="${k}"]`); if (!t || !S) return;
+  const [x, y] = punto(posVis[k], k, gateVis[k]);
+  t.classList.toggle("lento", lento);
+  t.style.left = x * U + "px"; t.style.top = y * U + "px";
+  t.style.display = S.j[k] && S.j[k].quiebra ? "none" : "";
+  if (salto) { t.classList.remove("salto"); void t.offsetWidth; t.classList.add("salto"); }
+}
+const colocarTodas = () => { if (S) S.j.forEach((p, k) => colocar(k)); };
+function brillo(i) { const d = document.querySelector(`.sp[data-i="${i}"]`); if (!d) return; d.classList.add("activa"); setTimeout(() => d.classList.remove("activa"), 1600); }
+function pintarDuenos(s) {
+  document.querySelectorAll(".sp").forEach((d) => {
+    const i = +d.dataset.i, k = s.dueno[i], m = d.querySelector(".marca");
+    d.classList.toggle("hipo", !!s.hip[i]);
+    if (k == null) { if (m) m.remove(); return; }
+    if (m && m.dataset.k == k) return;
+    if (m) m.remove();
+    const e = document.createElement("div"); e.className = "marca"; e.dataset.k = k; e.style.setProperty("--c", s.j[k].color); e.innerHTML = fichaHTML(s.j[k].ficha);
+    d.appendChild(e);
+  });
+}
+
+/* ---------- dados 3D ---------- */
+const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+const cara = (v) => `<div class="cr c${v}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x) => (PIPS[v].includes(x) ? "<i></i>" : "<span></span>")).join("")}</div>`;
+const cubo = (k) => `<div class="cubo" data-k="${k}">${[1, 2, 3, 4, 5, 6].map(cara).join("")}</div>`;
+const GIRO = { 1: [0, 0], 2: [90, 0], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [0, -180] };
+const vueltas = [[0, 0], [0, 0]];
+function ponerDados(d, rodar) {
+  document.querySelectorAll(".cubo").forEach((c, k) => {
+    if (rodar) { vueltas[k][0] += 2 + Math.floor(Math.random() * 2); vueltas[k][1] += 2 + Math.floor(Math.random() * 2); }
+    const [gx, gy] = GIRO[d[k]];
+    c.style.transition = rodar ? "" : "none";
+    c.style.transform = `rotateX(${gx + 360 * vueltas[k][0]}deg) rotateY(${gy + 360 * vueltas[k][1]}deg)`;
+  });
+}
+async function rodarDados(d) {
+  $("#total").innerHTML = ""; ruidoDados(); ponerDados(d, true);
+  await espera(1200);
+  const dob = d[0] === d[1];
+  $("#total").innerHTML = `Total: ${d[0] + d[1]}${dob ? ' <span class="dob">¡Dobles!</span>' : ""}`;
+  if (dob) ding();
+  await espera(dob ? 650 : 300);
+}
+
+/* ---------- billetes ---------- */
+const BILLETES = [[500, "#8e0d22", "#fff4dc"], [100, "#e0bb6c"], [50, "#e992ad"], [20, "#a8d5b0"], [10, "#f6d1dc"], [5, "#a9d8f2"], [1, "#fbf3e4"]];
+function desglose(x) { let r = Math.max(0, Math.round(x)); return BILLETES.map(([v]) => { const n = Math.floor(r / v); r -= n * v; return n; }); }
+function billetesHTML(x) { const n = desglose(x); return BILLETES.map(([v, b, t], k) => `<div class="bil${n[k] ? "" : " cero"}" style="--b:${b};--t:${t || "#3b1a14"}">$${v}<b>${n[k]}</b></div>`).join(""); }
+function zonaDe(k) { if (k == null) return $("#dados"); return document.querySelector(`.jug[data-k="${k}"] .billetes`) || $("#dados"); }
+function volar(de, a, x) {
+  const A = zonaDe(de).getBoundingClientRect(), B = zonaDe(a).getBoundingClientRect();
+  const [v, b, t] = BILLETES.find(([v]) => v <= x) || BILLETES[6];
+  const n = Math.min(6, 1 + Math.floor(Math.log10(Math.max(1, x)) * 1.6));
+  caja();
+  for (let k = 0; k < n; k++) {
+    const e = document.createElement("div"); e.className = "vuela"; e.style.setProperty("--b", b); e.style.setProperty("--t", t || "#3b1a14"); e.textContent = "$" + v;
+    document.body.appendChild(e);
+    const x0 = A.left + A.width / 2 - 23 + (Math.random() - .5) * 30, y0 = A.top + A.height / 2 - 13, x1 = B.left + B.width / 2 - 23 + (Math.random() - .5) * 30, y1 = B.top + B.height / 2 - 13;
+    const an = e.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${(Math.random() - .5) * 40}deg) scale(.7)`, opacity: 0 },
+      { opacity: 1, offset: .15 }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 60}px) rotate(${(Math.random() - .5) * 60}deg) scale(1.1)`, offset: .5 },
+      { transform: `translate(${x1}px,${y1}px) rotate(0) scale(.8)`, opacity: .2 }], { duration: 850, delay: k * 90, easing: "cubic-bezier(.4,0,.3,1)", fill: "both" });
+    an.onfinish = () => e.remove();
+  }
+}
+function moverDinero(de, a, x) {
+  if (de != null) dineroVis[de] -= x; if (a != null) dineroVis[a] += x;
+  volar(de, a, x);
+  setTimeout(() => S && pintarJugadores(S), 650);
+}
+
+/* ---------- avisos sobre el tablero ---------- */
+function aviso(txt, color) {
+  const box = $("#avisos"), e = document.createElement("div"); e.className = "av"; e.textContent = txt; if (color) e.style.setProperty("--c", color);
+  box.appendChild(e); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => e.remove(), 3800);
+}
+
+/* =================================================================== */
+/*  EVENTOS (lo que pasa en cada jugada)                                */
+/* =================================================================== */
+function textoEvento(e, s) {
+  const n = (k) => (s.j[k] ? s.j[k].nombre : "?"), x = (v) => dinero(v);
+  switch (e.tipo) {
+    case "inicio": return `¡Empieza la partida! Sale ${n(e.j)}.`;
+    case "dados": return `${n(e.j)} saca ${e.d[0]} + ${e.d[1]} = ${e.d[0] + e.d[1]}${e.d[0] === e.d[1] ? " (¡dobles!)" : ""}.`;
+    case "salida": return `${n(e.j)} pasa por la Salida y cobra ${x(e.x)}.`;
+    case "pago":
+      if (e.motivo === "carta") return e.de != null && e.a != null ? `${n(e.de)} paga ${x(e.x)} a ${n(e.a)}.` : e.a != null ? `${n(e.a)} cobra ${x(e.x)}.` : `${n(e.de)} paga ${x(e.x)} al banco.`;
+      if (e.motivo.startsWith("alquiler:")) return `${n(e.de)} paga ${x(e.x)} de alquiler a ${n(e.a)} por ${C[+e.motivo.slice(9)].n}.`;
+      if (e.motivo === "gate") return `${n(e.de)} paga ${x(e.x)} para salir del gate.`;
+      return `${n(e.de)} paga ${x(e.x)}: ${e.motivo}.`;
+    case "deuda": return `${n(e.de)} debe ${x(e.x)} y no tiene efectivo: tiene que hipotecar o declararse en bancarrota.`;
+    case "compra": return `${n(e.j)} compra ${C[e.c].n} por ${x(e.x)}.`;
+    case "noCompra": return `${n(e.j)} decide no comprar ${C[e.c].n}.`;
+    case "carta": return `${n(e.j)} roba ${e.mazo === "sorpresa" ? "Sorpresa" : "Cofre"}: «${R.CARTAS[e.mazo][e.idx].txt}»`;
+    case "gate": return e.motivo === "aeropuerto" ? `¡Al aeropuerto! ${n(e.j)} se va directo al gate.` : e.motivo === "dobles" ? `¡Tres dobles seguidos! ${n(e.j)} se va al gate.` : `${n(e.j)} se va al gate.`;
+    case "saleGate": return { dobles: `¡Dobles! ${n(e.j)} sale del gate.`, paga: `${n(e.j)} paga $50 y sale del gate.`, pase: `${n(e.j)} usa su pase prioritario y sale del gate.`, tercer: `Tercer turno en el gate: ${n(e.j)} tiene que pagar $50 y sale.` }[e.como];
+    case "sigueGate": return `Sin dobles: ${n(e.j)} sigue en el gate (${e.intentos}/3).`;
+    case "hipoteca": return `${n(e.j)} hipoteca ${C[e.c].n} y recibe ${x(e.x)}.`;
+    case "deshipoteca": return `${n(e.j)} deshipoteca ${C[e.c].n} por ${x(e.x)}.`;
+    case "hipotecada": return `${n(e.j)} cae en ${C[e.c].n}, pero está hipotecada: no paga alquiler.`;
+    case "quiebra": return `${n(e.j)} está en bancarrota y queda eliminado.` + (e.a != null ? ` Sus propiedades pasan a ${n(e.a)}.` : " Sus propiedades vuelven al banco.");
+    case "turno": return `Turno de ${n(e.j)}.`;
+    case "fin": return `🏆 ¡${n(e.j)} gana la partida!`;
+    default: return null;
+  }
+}
+async function verEvento(e, s) {
+  const t = textoEvento(e, s), col = (k) => (s.j[k] ? s.j[k].color : null);
+  switch (e.tipo) {
+    case "inicio": aviso(t, col(e.j)); ding(); await espera(900); break;
+    case "dados": await rodarDados(e.d); break;
+    case "mov": {
+      for (const x of e.ruta) { posVis[e.j] = x; gateVis[e.j] = false; colocar(e.j, true); clic(); await espera(230); }
+      brillo(e.ruta[e.ruta.length - 1]); await espera(250); break;
+    }
+    case "salida": aviso(t, col(e.j)); moverDinero(null, e.j, e.x); await espera(500); break;
+    case "pago": if (e.motivo !== "carta") aviso(t, col(e.de)); moverDinero(e.de, e.a, e.x); await espera(900); break;
+    case "deuda": aviso(t, col(e.de)); mal(); await espera(900); break;
+    case "compra": aviso(t, col(e.j)); moverDinero(e.j, null, e.x); duenosVis[e.c] = e.j; pintarDuenos({ ...s, dueno: duenosVis }); await espera(800); break;
+    case "noCompra": aviso(t); await espera(500); break;
+    case "carta": await verCarta(e, s); break;
+    case "gate": aviso(t, col(e.j)); mal(); posVis[e.j] = 10; gateVis[e.j] = true; colocar(e.j, true, true); await espera(1000); break;
+    case "saleGate": aviso(t, col(e.j)); gateVis[e.j] = false; colocar(e.j, true); ding(); await espera(700); break;
+    case "sigueGate": aviso(t, col(e.j)); await espera(900); break;
+    case "hipoteca": aviso(t, col(e.j)); moverDinero(null, e.j, e.x); await espera(600); break;
+    case "deshipoteca": aviso(t, col(e.j)); moverDinero(e.j, null, e.x); await espera(600); break;
+    case "hipotecada": aviso(t, col(e.j)); await espera(800); break;
+    case "quiebra": aviso(t, col(e.j)); mal(); await espera(1200); break;
+    case "turno": aviso(e.j === yoK ? `¡Te toca, ${s.j[e.j].nombre}! 🎲` : t, col(e.j)); if (e.j === yoK) ding(); await espera(300); break;
+    case "fin": break;
+  }
+}
+// dueños "visibles" mientras se anima (los del estado anterior más lo que se ha ido comprando)
+let duenosVis = {};
+
+/* =================================================================== */
+/*  PANEL Y CENTRO                                                      */
+/* =================================================================== */
+function pintarTodo(s) {
+  dineroVis = s.j.map((p) => p.dinero); posVis = s.j.map((p) => p.pos); gateVis = s.j.map((p) => p.enGate); duenosVis = { ...s.dueno };
+  $("#codigoJuego").textContent = s.code; $("#modoJuego").textContent = online ? "online" : "modo prueba";
+  pintarJugadores(s); pintarDuenos(s); colocarTodas(); pintarCentro(s); pintarLog(s);
+  document.querySelectorAll(".tok").forEach((t) => t.classList.toggle("turno", s.fase === "juego" && +t.dataset.k === s.turno));
+  if (s.fase === "fin") return pantallaFinal(s);
+  const pe = s.pendiente;
+  if (pe && pe.tipo === "comprar" && s.turno === yoK && modalTipo !== "comprar" && compraVista !== s.n) { compraVista = s.n; abrirTitulo(pe.c, "comprar"); }
+  if (modalTipo === "comprar" && !(pe && pe.tipo === "comprar" && s.turno === yoK)) cerrarModal();
+  if (modalTipo === "info") abrirTitulo(modalInfo, "info");   // refresca botones de hipoteca
+}
+let compraVista = -1;
+
+function pintarJugadores(s) {
+  const box = $("#jugadores");
+  box.innerHTML = s.j.map((p, k) => {
+    const din = dineroVis[k] ?? p.dinero;
+    const grupos = R.ORDEN_GRUPOS.map((g) => {
+      const mias = R.GRUPOS[g].filter((i) => s.dueno[i] === k); if (!mias.length) return "";
+      return `<div class="grupoMini" title="${GRUPO[g] || (g === "transporte" ? "Estaciones y aeropuertos" : "Servicios")}">${mias.map((i) =>
+        `<button class="mc${s.hip[i] ? " hip" : ""}" data-i="${i}" style="--g:${colorDe(i)}" title="${esc(C[i].n)}${s.hip[i] ? " (hipotecada)" : ""}"><span>${g === "transporte" ? (C[i].g === "avion" ? "✈" : "🚆") : g === "servicio" ? C[i].emo : ""}</span></button>`).join("")}</div>`;
+    }).join("");
+    const estado = p.quiebra ? "en bancarrota" : [p.enGate ? `🔒 en el gate (${p.intentos}/3)` : "", p.pases.length ? `🎫 pase ×${p.pases.length}` : ""].filter(Boolean).join(" · ");
+    return `<div class="jug caja${s.fase === "juego" && s.turno === k ? " turno" : ""}${p.quiebra ? " fuera" : ""}" data-k="${k}" style="--c:${p.color}">
+      <div class="f">${fichaHTML(p.ficha)}</div>
+      <div class="n"><span>${esc(p.nombre)}</span>${k === yoK ? "<small>(tú)</small>" : ""}</div>
+      <div class="d"><span class="dinero" data-v="${din}">${dinero(din)}</span><em>${estado}</em></div>
+      <div class="billetes">${billetesHTML(din)}</div>
+      <div class="props">${grupos}</div></div>`;
+  }).join("");
+  box.querySelectorAll(".mc").forEach((b) => (b.onclick = () => abrirTitulo(+b.dataset.i, "info")));
+  box.querySelectorAll(".dinero").forEach((d) => {
+    const k = +d.closest(".jug").dataset.k, antes = pintarJugadores.antes[k], v = +d.dataset.v;
+    if (antes != null && antes !== v) d.classList.add(v > antes ? "sube" : "baja");
+    pintarJugadores.antes[k] = v;
+  });
+}
+pintarJugadores.antes = [];
+
+function boton(txt, fn, { cls = "", principal = false, disabled = false, tecla = "" } = {}) {
+  const b = document.createElement("button"); b.className = "btn " + cls + (principal ? " principal llama" : ""); b.innerHTML = txt + (tecla ? `<kbd>${tecla}</kbd>` : "");
+  b.disabled = disabled; b.onclick = (e) => { e.stopPropagation(); clic(); fn(b); }; $("#acciones").appendChild(b); return b;
+}
+function pintarCentro(s) {
+  const acc = $("#acciones"), ind = $("#turnoInd"), deu = $("#deuda"); if (!acc) return;
+  acc.innerHTML = ""; deu.classList.add("oculto");
+  if (s.fase !== "juego") { ind.innerHTML = ""; return; }
+  const p = s.j[s.turno], mio = s.turno === yoK;
+  ind.style.setProperty("--c", p.color);
+  ind.innerHTML = `${fichaHTML(p.ficha)}<span><small>Turno de</small><br>${mio ? "¡Tú, " + esc(p.nombre) + "!" : esc(p.nombre)}</span>`;
+  if (animando) return;
+  const pe = s.pendiente, actor = R.quienActua(s);
+  if (pe && pe.tipo === "deuda") {
+    const d = s.j[pe.de], a = pe.a != null ? s.j[pe.a].nombre : pe.motivo === "carta:reparto" ? "los demás jugadores" : "el banco";
+    deu.classList.remove("oculto");
+    deu.innerHTML = `${esc(d.nombre)} debe <b>${dinero(pe.x)}</b> a ${esc(a)} y solo tiene ${dinero(d.dinero)}.` + (actor === yoK ? "<br>Hipoteca propiedades (toca tus cartas en el panel) hasta reunirlo." : "");
+    if (actor === yoK) {
+      boton(`Pagar ${dinero(pe.x)}`, () => actuar(R.pagarDeuda), { principal: true, disabled: d.dinero < pe.x });
+      boton("Declararme en bancarrota", (b) => { if (b.dataset.ok) return actuar(R.bancarrota); b.dataset.ok = 1; b.textContent = "¿Seguro? Pulsa otra vez"; setTimeout(() => { delete b.dataset.ok; b.textContent = "Declararme en bancarrota"; }, 3500); }, { cls: "vino" });
+    } else acc.innerHTML = `<span class="espera">Esperando a ${esc(d.nombre)}…</span>`;
+    return;
+  }
+  if (pe && pe.tipo === "comprar") {
+    if (mio) boton("Ver carta de título 🏠", () => abrirTitulo(pe.c, "comprar"), { principal: true });
+    else acc.innerHTML = `<span class="espera">${esc(p.nombre)} está pensando si compra ${esc(C[pe.c].n)}…</span>`;
+    return;
+  }
+  if (!mio) { acc.innerHTML = `<span class="espera">Esperando a ${esc(p.nombre)}…</span>`; return; }
+  if (s.puedeTirar) {
+    if (p.enGate) {
+      boton("Tirar dados (buscar dobles) 🎲", tirar, { principal: true, tecla: "espacio" });
+      boton(`Pagar ${dinero(R.MULTA_GATE)}`, () => actuar(R.pagarGate), { cls: "sec", disabled: p.dinero < R.MULTA_GATE });
+      if (p.pases.length) boton("Usar pase 🎫", () => actuar(R.usarPase), { cls: "sec" });
+    } else boton(s.dobles ? "¡Dobles! Tira otra vez 🎲" : "Tirar dados 🎲", tirar, { principal: true, tecla: "espacio" });
+  } else boton("Terminar turno ▶", () => actuar(R.terminarTurno), { principal: true, tecla: "espacio" });
+}
+// en modo prueba se pueden trucar los dados desde la consola: window.dadosTrucados = [[3, 3], [1, 2]]
+const tirada = () => (!online && Array.isArray(window.dadosTrucados) && window.dadosTrucados.length ? window.dadosTrucados.shift() : [azar6(), azar6()]);
+const tirar = () => { const [a, b] = tirada(); actuar((s) => R.tirar(s, a, b)); };
+
+function pintarLog(s) {
+  $("#log").innerHTML = s.ev.slice().reverse().map((e) => textoEvento(e, s)).filter(Boolean).slice(0, 40).map((t) => `<li>${esc(t)}</li>`).join("");
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input")) return;
+  if (e.code === "Escape" && modalTipo && modalTipo !== "fin") return cerrarModal();
+  if (e.code !== "Space") return;
+  e.preventDefault();
+  if (modalTipo === "carta") return cerrarModal();
+  if (modalTipo) return;
+  const b = document.querySelector("#acciones .principal"); if (b && !b.disabled) b.click();
+});
+$("#btnSonido").onclick = () => { conSonido = !conSonido; guardar(localStorage, "monopoly-sonido", conSonido); $("#btnSonido").textContent = conSonido ? "🔊 Sonido" : "🔇 Sin sonido"; };
+$("#btnSonido").textContent = conSonido ? "🔊 Sonido" : "🔇 Sin sonido";
+$("#btnSalir").onclick = () => { const c = code; salir(); $("#codigoIn").value = c || ""; avisoGlobal(`Puedes volver con el código ${c}`, 4000); };
+
+/* =================================================================== */
+/*  VENTANAS                                                            */
+/* =================================================================== */
+let modalTipo = null, modalInfo = null, cerrarCarta = null;
+function abrirModal(tipo, html, cerrable = true) {
+  const m = $("#modal"); modalTipo = tipo; m.innerHTML = html; m.classList.remove("oculto");
+  m.onclick = (e) => { if (cerrable && e.target === m) cerrarModal(); };
+  m.querySelectorAll(".cerrar").forEach((b) => (b.onclick = cerrarModal));
+}
+function cerrarModal() {
+  $("#modal").classList.add("oculto"); $("#modal").innerHTML = ""; const t = modalTipo; modalTipo = null;
+  if (t === "carta" && cerrarCarta) { const f = cerrarCarta; cerrarCarta = null; f(); }
+}
+
+function tituloHTML(i, s) {
+  const g = R.grupoDe(i), oscuro = ["marron", "rosa", "rojo", "verde", "azul"].includes(C[i].g);
+  let filas;
+  if (g === "transporte") filas = R.ALQ_TRANSPORTE.map((v, k) => `<tr><td>Con ${k + 1} ${k ? "estaciones/aeropuertos" : "estación/aeropuerto"}</td><td>${dinero(v)}</td></tr>`).join("");
+  else if (g === "servicio") filas = `<tr><td colspan="2" class="nota" style="font-size:11.5px">Si tienes un servicio, el alquiler es <b>4×</b> lo que saquen los dados.<br><br>Si tienes los dos, <b>10×</b> los dados.</td></tr>`;
+  else { const a = R.ALQ[i]; filas = `<tr class="base"><td colspan="2">ALQUILER ${dinero(a[0])}</td></tr><tr><td>Con el grupo completo</td><td>${dinero(a[0] * 2)}</td></tr>`
+    + [1, 2, 3, 4].map((n) => `<tr><td>Con ${n} casa${n > 1 ? "s" : ""}</td><td>${dinero(a[n])}</td></tr>`).join("") + `<tr><td>Con hotel</td><td>${dinero(a[5])}</td></tr>`; }
+  const pie = g === "transporte" || g === "servicio" ? "" : `<div class="nota">Casas ${dinero(R.precioCasa(i))} cada una · Hotel ${dinero(R.precioCasa(i))} más 4 casas</div>`;
+  return `<div class="titulo${s && s.hip[i] ? " hip" : ""}" style="--g:${colorDe(i)};--gt:${oscuro ? "#fff" : "#1d1d1d"}">
+    <div class="cab"><small>TÍTULO DE PROPIEDAD</small><h3>${C[i].n}</h3></div>
+    <table>${filas}<tr class="sep"><td>Valor de hipoteca</td><td>${dinero(R.valorHipoteca(i))}</td></tr><tr><td>Para deshipotecar</td><td>${dinero(R.costeDeshipotecar(i))}</td></tr></table>${pie}</div>`;
+}
+function abrirTitulo(i, modo) {
+  const s = S; if (!s) return;
+  const img = mini(i), ilu = img ? `<div class="ilu" style="background-image:url('${img}')"></div>` : `<div class="ilu">${C[i].emo || "🏠"}</div>`;
+  let info = "", acc = "";
+  if (modo === "comprar") {
+    const p = s.j[yoK], precio = PRECIO[i], llega = p.dinero >= precio;
+    info = `Has caído en <b>${C[i].n}</b>. ¿La compras por <b>${dinero(precio)}</b>?<br>` + (llega ? `Te quedarían ${dinero(p.dinero - precio)}.` : `<span class="aviso">No te llega: tienes ${dinero(p.dinero)}. Puedes hipotecar algo antes (toca tus cartas en el panel).</span>`)
+      + `<br><small>Sin subastas: si no la compras, se queda en el banco.</small>`;
+    acc = `<button class="btn llama" id="mComprar" ${llega ? "" : "disabled"}>Comprar por ${dinero(precio)}</button><button class="btn sec" id="mNo">No comprar</button>`;
+  } else {
+    modalInfo = i;
+    const k = s.dueno[i], soyActor = R.quienActua(s) === yoK && yoK >= 0;
+    info = k == null ? `Sin dueño: está en el banco. Precio ${dinero(PRECIO[i])}.` : `Dueño: <b style="color:${s.j[k].color}">${esc(s.j[k].nombre)}</b>${s.hip[i] ? " · <b>hipotecada</b> (no cobra alquiler)" : ""}.`;
+    if (k === yoK && soyActor && s.fase === "juego") {
+      const deuda = s.pendiente && s.pendiente.tipo === "deuda";
+      if (!s.hip[i]) acc = `<button class="btn" id="mHip">Hipotecar (+${dinero(R.valorHipoteca(i))})</button>`;
+      else acc = `<button class="btn" id="mDes" ${s.j[yoK].dinero < R.costeDeshipotecar(i) || deuda ? "disabled" : ""}>Deshipotecar (−${dinero(R.costeDeshipotecar(i))})</button>`;
+      info += `<br><small>A la manera de Francis: el banco te da la mitad y para recuperarla pagas el precio completo.</small>`;
+    }
+  }
+  abrirModal(modo, `<div class="escritura">${modo === "info" ? '<button class="cerrar" aria-label="Cerrar">✕</button>' : ""}${ilu}<div class="lado">${tituloHTML(i, s)}<div class="info">${info}</div><div class="acc" style="display:flex;gap:10px;flex-wrap:wrap">${acc}</div></div></div>`, modo === "info");
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = () => { clic(); fn(); }; };
+  on("mComprar", () => { cerrarModal(); actuar(R.comprar); });
+  on("mNo", () => { cerrarModal(); actuar(R.noComprar); });
+  on("mHip", () => actuar((s) => R.hipotecar(s, yoK, i)));
+  on("mDes", () => actuar((s) => R.deshipotecar(s, yoK, i)));
+}
+
+function verCarta(e, s) {
+  return new Promise((ok) => {
+    const sor = e.mazo === "sorpresa", c = R.CARTAS[e.mazo][e.idx], fondo = sor ? "#ffe4a8" : "#f6d1dc";
+    const html = `<div class="naipe3d"><div class="naipeIn" style="--fondo:${fondo}">
+      <div class="cara1"><div class="ico">${sor ? "❓" : "💌"}</div><h3>${sor ? "Sorpresa" : "Cofre de recuerdos"}</h3><p>${esc(c.txt)}</p>
+        <div class="quien">Para ${esc(s.j[e.j].nombre)}</div><button class="btn sec" id="mVale">¡Vale!</button></div>
+      <div class="cara2"><div class="ico">${sor ? "❓" : "💌"}</div>${sor ? "SORPRESA" : "COFRE"}</div></div></div>`;
+    cerrarCarta = ok; abrirModal("carta", html, true);
+    volteo(); setTimeout(() => { const n = document.querySelector(".naipeIn"); if (n) n.classList.add("ver"); }, 350);
+    $("#mVale").onclick = () => cerrarModal();
+    setTimeout(() => { if (cerrarCarta === ok) cerrarModal(); }, 7000);
+  });
+}
+
+function pantallaFinal(s) {
+  if (modalTipo === "fin") return;
+  const g = s.j[s.ganador];
+  abrirModal("fin", `<div class="final">${fichaHTML(g.ficha)}<h2>¡${esc(g.nombre)} gana la partida!</h2>
+    <p style="font:600 18px var(--redonda);color:#6a4a3a">${s.ganador === yoK ? "¡Enhorabuena! El tablero de 2026 es tuyo. 🏆" : "Buen viaje… ¡la revancha está a una tirada!"}</p>
+    <button class="btn llama" id="mFin" style="margin-top:18px">Volver al inicio</button></div>`, false);
+  $("#mFin").onclick = salir; confeti(); ding();
+}
+function confeti(n = 110) {
+  const cs = ["#e3262b", "#1fa64a", "#ffe23d", "#1b4aa3", "#f29421", "#d6338a", "#a9d8f2", "#e0bb6c"];
+  for (let i = 0; i < n; i++) { const c = document.createElement("div"); c.className = "confeti"; c.style.left = Math.random() * 100 + "vw"; c.style.background = cs[i % cs.length];
+    c.style.setProperty("--dx", (Math.random() - .5) * 160 + "px"); c.style.setProperty("--r", Math.random() * 900 + "deg"); c.style.animationDuration = 3 + Math.random() * 3 + "s"; c.style.animationDelay = Math.random() * 1.5 + "s";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 8000); }
+}
+
+/* =================================================================== */
+/*  ARRANQUE: si recargas, vuelves a tu partida                         */
+/* =================================================================== */
+(async () => {
+  $("#notaModo").innerHTML = online ? "" : "<b>Modo prueba</b>: aún sin Supabase. Para jugar dos, abre el enlace de la sala en otra pestaña de este navegador.";
+  $("#nombreIn").value = yo.nombre;
+  await fichasListas; pintarFichasInicio();
+  const q = (new URLSearchParams(location.search).get("sala") || leer(almacen, "monopoly-sala") || "").toUpperCase();
+  if (/^[A-Z]{6}$/.test(q)) {
+    $("#codigoIn").value = q;
+    try { const r = await red.cargar(q); if (r && r.state.j.some((p) => p.id === yo.id)) { entrar(q, r.state, r.version); return; } } catch (e) {}
+  }
+  mostrar("inicio"); $("#cargando").classList.add("fuera");
+  if (!yo.nombre) $("#nombreIn").focus();
+})();

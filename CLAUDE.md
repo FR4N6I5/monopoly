@@ -3,9 +3,14 @@
 Juego tipo Monopoly hecho por Francis para jugar con su novia Amanda (Madrid), basado en el tablero del **día 7** de su calendario de adviento (repo `FR4N6I5/amanda-calendar`, `dia7.html`). Todo en **español**. Amanda juega en una **MacBook** (prioridad escritorio), Francis desde Houston.
 
 ## Qué hay en este repo
-- `referencia/tablero-dia7.html` — el recorrido del día 7 tal cual está publicado: tablero cuadrado de 40 casillas, miniaturas de cada lugar, fichas, Don Capi (capibara revisor de tren, SVG), cámara, estilos. **Reutilizar su diseño, datos y recortes de imágenes.**
-- `referencia/assets/d7/p1…p12.jpg` — fotos reales de las 12 paradas del recorrido.
-- Imágenes generadas (CDN de Higgsfield, permiten CORS) — ver `const IMG` en `tablero-dia7.html`: mesa, hojas de miniaturas A/B/C/D/E (rejillas 3×3 sobre fondo azul #0000FF, se recortan con canvas → `cortar()` / `quitarAzul()`), fichas (fila de arriba, 3 fichas), panorámica de Madeira.
+- `index.html`, `css/juego.css`, `js/` — el juego (sitio estático para GitHub Pages):
+  - `js/datos.js` — las 40 casillas (nombres, precios, grupos, miniaturas) y las URLs de las imágenes.
+  - `js/reglas.js` — motor del juego (funciones puras sobre el estado JSON). Se prueba con simulaciones en Node.
+  - `js/red.js` + `js/config.js` — Supabase si `config.js` tiene URL y clave; si no, **modo prueba** (varias pestañas del mismo navegador vía localStorage). En modo prueba se pueden trucar los dados desde la consola: `window.dadosTrucados = [[3,3]]`.
+  - `js/app.js` — interfaz: inicio, sala de espera, tablero, dados 3D, panel con billetes, cartas, registro.
+  - `supabase/salas.sql` — tablas `salas` y `jugadores`, funciones `crear_sala` / `guardar_sala` (versión optimista: solo escribe quien actúa), tiempo real.
+- `referencia/tablero-dia7.html` — el recorrido del día 7 (solo como referencia de diseño, datos y recortes de imágenes; **nada de su experiencia va en el juego**).
+- Imágenes generadas (CDN de Higgsfield, permiten CORS) — ver `IMG` en `js/datos.js` (y `tablero-dia7.html`): mesa, hojas de miniaturas A/B/C/D/E (rejillas 3×3 sobre fondo azul #0000FF, se recortan con canvas → `cortar()` / `quitarAzul()`), fichas (fila de arriba, 3 fichas), panorámica de Madeira.
 
 ## Tablero (40 casillas, sentido de la ficha)
 Esquinas: 0 Salida (cobra $200), 10 **En el gate** / De visita, 20 Parking gratis, 30 **¡Al aeropuerto!** (manda al gate).
@@ -27,10 +32,11 @@ Grupos de color, estaciones/aeropuertos y servicios: ver el array `C` en `tabler
   - **Sin subastas.**
   - **Gate (cárcel):** sales con dobles, pagando $50 o al 3.er turno. 3 dobles seguidos → gate. "¡Al aeropuerto!" → gate.
   - Pasar por Salida: $200.
-- **Plan acordado:** paso 1 = versión jugable online para 2 (sala con código, dados, mover, comprar, alquiler, gate, tarjetas). Paso 2 = casas/hoteles, hipotecas, intercambios, modo local, barco.
+- **Plan acordado:** paso 1 = versión jugable online (sala con código de 6 letras, dados 3D, mover, comprar, alquiler, gate, 16+16 tarjetas, deudas con hipoteca y bancarrota, victoria). Paso 2 = casas/hoteles, hipotecas boca abajo en el panel, intercambios, modo local, barco.
 
 ## Reglas de estilo / contenido
-- Estética del calendario: vino (#4a0a17 / #8e0d22), dorado (#e0bb6c), crema, rosa. Letras: Fraunces, Cormorant Garamond, Nunito, Caveat.
-- **No usar** el personaje oficial del Monopoly (ni versiones parecidas) ni logos/fichas oficiales de Hasbro. El anfitrión es **Don Capi**.
+- Estética del calendario: vino (#4a0a17 / #8e0d22), dorado (#e0bb6c), crema, rosa. Letras: Fraunces, Cormorant Garamond, Nunito, Caveat (e Inter en las casillas).
+- **No usar** el personaje oficial del Monopoly (ni versiones parecidas) ni logos/fichas oficiales de Hasbro.
+- El juego **no tiene personajes ni narrador** (nada de Don Capi ni del recorrido del día 7: sin globo de diálogo, paradas, fotos o textos de recuerdo). Los avisos son mensajes cortos sobre el tablero y el registro de jugadas.
 - Sin personas en las imágenes generadas.
 - Publicar con GitHub Pages (estático) y verificar en el navegador.
